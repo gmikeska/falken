@@ -12,10 +12,12 @@ import argparse
 import asyncio
 import logging
 import sys
+from datetime import datetime
 
 from rich.text import Text
 from textual.app import App, ComposeResult
 from textual.binding import Binding
+from textual.containers import Horizontal, Vertical
 from textual.widgets import RichLog, Input, Header, Footer, Static
 
 from bot import Fed2Bot, ask_ollama, CREATION_SYSTEM_PROMPT
@@ -31,8 +33,24 @@ class FalkenApp(App):
     SUB_TITLE = "Federation 2 AI Bot"
 
     CSS = """
-    #output {
+    #main-area {
         height: 1fr;
+    }
+    #output {
+        width: 2fr;
+        border: solid $accent;
+    }
+    #side-panels {
+        width: 1fr;
+    }
+    #objectives-panel {
+        height: 1fr;
+        border: solid $accent;
+        padding: 0 1;
+        overflow-y: auto;
+    }
+    #cogitation {
+        height: 2fr;
         border: solid $accent;
     }
     #status-bar {
@@ -48,6 +66,7 @@ class FalkenApp(App):
 
     BINDINGS = [
         Binding("f2", "toggle_autopilot", "Autopilot", show=True),
+        Binding("f3", "toggle_input_mode", "Input→Game/Bot", show=True),
     ]
 
     def __init__(self, username: str, password: str, has_ship: bool = False):
@@ -56,20 +75,29 @@ class FalkenApp(App):
         self._password = password
         self._has_ship = has_ship
         self.autopilot = True
+        self._input_to_bot = False  # False = send to game, True = send to bot as instruction
         self._input_queue: asyncio.Queue[str] = asyncio.Queue()
         self._pending_suggestion: str | None = None
         self.bot: Fed2Bot | None = None
 
     def compose(self) -> ComposeResult:
         yield Header()
-        yield RichLog(id="output", wrap=True, auto_scroll=True)
+        with Horizontal(id="main-area"):
+            yield RichLog(id="output", wrap=True, auto_scroll=True)
+            with Vertical(id="side-panels"):
+                yield Static("Loading...", id="objectives-panel")
+                yield RichLog(id="cogitation", wrap=True, auto_scroll=True)
         yield Static("", id="status-bar")
         yield Input(id="cmd", placeholder="Connecting...")
         yield Footer()
 
     def on_mount(self) -> None:
+        self.query_one("#output", RichLog).border_title = "Game"
+        self.query_one("#objectives-panel", Static).border_title = "🎯 Objective"
+        self.query_one("#cogitation", RichLog).border_title = "🧠 Cogitation"
         self.query_one("#cmd", Input).focus()
         self._refresh_status()
+        self._refresh_input_placeholder()
         self.run_worker(self._bot_loop(), exclusive=True, thread=False)
 
     # ── Status bar ────────────────────────────────────────────────────
@@ -77,17 +105,54 @@ class FalkenApp(App):
     def _refresh_status(self) -> None:
         bar = self.query_one("#status-bar", Static)
         mode = "AUTO" if self.autopilot else "INTERACTIVE"
+        inp = "Bot" if self._input_to_bot else "Game"
         ship = "🚀 Ship" if self.bot and self.bot._has_ship else "🌍 Groundhog"
         if self.bot and self.bot.writer:
             conn = "● Connected"
         else:
             conn = "○ Disconnected"
-        obj = ""
-        if self.bot:
-            current = self.bot.objective_tracker.current
-            if current:
-                obj = f"  │  🎯 {current.goal}"
-        bar.update(f" {conn}  │  {mode}  │  {ship}{obj}")
+        room = ""
+        if self.bot and self.bot.location.current:
+            room = f"  │  📍 {self.bot.location.current.name}"
+        bar.update(f" {conn}  │  {mode}  │  Input→{inp}  │  {ship}{room}")
+
+    def _refresh_input_placeholder(self) -> None:
+        inp = self.query_one("#cmd", Input)
+        if self._input_to_bot:
+            inp.placeholder = "Type instruction (sends to bot; F3 = switch to game)"
+        else:
+            inp.placeholder = (
+                "Type command (sends to game; F3 = switch to bot)"
+                if not self.bot or self.autopilot
+                else "Enter=accept suggestion │ type to override (F3 = switch to bot)"
+            )
+
+    # ── Side panel helpers ────────────────────────────────────────────
+
+    def _refresh_objectives(self) -> None:
+        panel = self.query_one("#objectives-panel", Static)
+        if not self.bot:
+            panel.update("Connecting...")
+            return
+        tracker = self.bot.objective_tracker
+        obj = tracker.current
+        if obj:
+            done = ", ".join(tracker.completed) if tracker.completed else "none"
+            panel.update(
+                f"[bold]{obj.goal}[/bold]\n"
+                f"{obj.hints}\n"
+                f"[dim]Step {tracker.current_index + 1}"
+                f"/{len(tracker.objectives)} • Done: {done}[/dim]"
+            )
+        else:
+            panel.update("[bold green]All objectives complete![/bold green]")
+
+    def _show_thinking(self, thinking: str, command: str) -> None:
+        cog = self.query_one("#cogitation", RichLog)
+        ts = datetime.now().strftime("%H:%M:%S")
+        if thinking:
+            cog.write(Text(f"[{ts}] {thinking}"))
+        cog.write(Text(f"→ {command}", style="bold cyan"))
 
     # ── Output helpers ────────────────────────────────────────────────
 
@@ -137,9 +202,9 @@ class FalkenApp(App):
             return
 
         self._system(f"Connected to {FED2_HOST}:{FED2_PORT}")
-        cmd_input = self.query_one("#cmd", Input)
-        cmd_input.placeholder = "Type command (Enter to send, empty = accept suggestion)"
         self._refresh_status()
+        self._refresh_input_placeholder()
+        self._refresh_objectives()
 
         try:
             while True:
@@ -156,19 +221,28 @@ class FalkenApp(App):
                 # Display game output
                 self._game(text)
 
-                # Detect game state changes and objective progress
+                # Detect game state changes, location, and objectives
                 old_ship = self.bot._has_ship
                 self.bot._detect_ship_state(text)
+
                 if self.bot._check_objectives(text):
                     current = self.bot.objective_tracker.current
                     if current:
                         self._system(f"Objective complete! Next: {current.goal}")
                     else:
                         self._system("All objectives for this phase complete!")
-                    self._refresh_status()
+                    self._refresh_objectives()
+
                 if self.bot._has_ship != old_ship:
                     self._refresh_status()
+                    self._refresh_objectives()
                     self._system("Ship detected! Switching to has-ship phase.")
+
+                # Update location
+                if self.bot.location.update(text, self.bot._last_command):
+                    self._refresh_status()
+                if self.bot._last_command:
+                    self.bot.location.note_failure(text, self.bot._last_command)
 
                 # ── Login (automatic) ─────────────────────────────────
                 if self.bot._login_phase and self.bot.username:
@@ -191,7 +265,8 @@ class FalkenApp(App):
 
                 # ── Normal play ───────────────────────────────────────
                 context = "\n".join(self.bot.history)
-                command = await self.bot.get_llm_command(context)
+                thinking, command = await self.bot.get_llm_command(context)
+                self._show_thinking(thinking, command)
 
                 if self.autopilot:
                     self._falken(f"[Falken]: {command}")
@@ -202,9 +277,12 @@ class FalkenApp(App):
                     self._falken(f"[Falken suggests]: {command}")
                     self.bot._log_event("LLM", f"suggests: {command}")
                     self._pending_suggestion = command
-                    cmd_input.placeholder = (
-                        f"Enter=accept '{command}' │ type to override"
-                    )
+                    if not self._input_to_bot:
+                        cmd_input.placeholder = (
+                            f"Enter=accept '{command}' │ type to override"
+                        )
+                    else:
+                        self._refresh_input_placeholder()
 
                     user_text = await self._input_queue.get()
                     final = user_text.strip() if user_text.strip() else command
@@ -214,9 +292,7 @@ class FalkenApp(App):
                     await self.bot.send(final)
 
                     self._pending_suggestion = None
-                    cmd_input.placeholder = (
-                        "Type command (Enter to send, empty = accept suggestion)"
-                    )
+                    self._refresh_input_placeholder()
 
                 await asyncio.sleep(0.5)
 
@@ -255,8 +331,16 @@ class FalkenApp(App):
             await self._input_queue.put(text)
             return
 
-        if self.autopilot:
-            # In autopilot, user can inject commands directly
+        if self._input_to_bot:
+            # Send to bot as instruction for the next LLM turn (or empty = accept suggestion)
+            if text.strip() and self.bot:
+                self.bot.add_instruction(text.strip())
+                self._system(f"Instruction to bot: {text.strip()!r}")
+            elif not self.autopilot:
+                # Interactive: empty submit = accept suggestion
+                await self._input_queue.put("")
+        elif self.autopilot:
+            # In autopilot, user can inject commands directly to the game
             if text.strip() and self.bot and self.bot.writer:
                 self._sent(text.strip())
                 await self.bot.send(text.strip())
@@ -269,6 +353,7 @@ class FalkenApp(App):
     def action_toggle_autopilot(self) -> None:
         self.autopilot = not self.autopilot
         self._refresh_status()
+        self._refresh_input_placeholder()
         mode = "AUTOPILOT" if self.autopilot else "INTERACTIVE"
         self._system(f"Switched to {mode} mode.")
 
@@ -276,6 +361,13 @@ class FalkenApp(App):
         # bot loop by accepting the current suggestion
         if self.autopilot and self._pending_suggestion is not None:
             self._input_queue.put_nowait("")
+
+    def action_toggle_input_mode(self) -> None:
+        self._input_to_bot = not self._input_to_bot
+        self._refresh_status()
+        self._refresh_input_placeholder()
+        dest = "bot (instruction)" if self._input_to_bot else "game (command)"
+        self._system(f"Input now sends to: {dest}. Press F3 to toggle.")
 
 
 # ── CLI ──────────────────────────────────────────────────────────────

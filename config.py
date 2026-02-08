@@ -1,6 +1,7 @@
 """Configuration for the Federation 2 bot."""
 
 import os
+from pathlib import Path
 
 # Game server
 FED2_HOST = os.environ.get("FED2_HOST", "play.federation2.com")
@@ -21,3 +22,8 @@ CONTEXT_LINES = int(os.environ.get("CONTEXT_LINES", "80"))
 # Credentials (set via env vars to log in automatically)
 FED2_USERNAME = os.environ.get("FED2_USERNAME", "")
 FED2_PASSWORD = os.environ.get("FED2_PASSWORD", "")
+
+# Location map persistence
+MAP_DB_PATH = os.environ.get(
+    "MAP_DB_PATH", str(Path(__file__).resolve().parent / "falken_map.db")
+)

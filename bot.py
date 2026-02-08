@@ -32,6 +32,7 @@ from config import (
     FED2_PORT,
     FED2_PASSWORD,
     FED2_USERNAME,
+    MAP_DB_PATH,
     OLLAMA_MODEL,
     OLLAMA_URL,
     READ_SETTLE_DELAY,
@@ -41,6 +42,7 @@ from objectives import (
     NO_SHIP_OBJECTIVES,
     HAS_SHIP_OBJECTIVES,
 )
+from location import LocationTracker
 
 log = logging.getLogger("falken")
 
@@ -108,22 +110,32 @@ Gengineer → Magnate → Plutocrat.
 - STATUS — ship status
 - QUIT — leave the game (NEVER use this unless explicitly told to)
 
-## Important rules for you
-- Respond with ONLY the single game command you want to execute. Nothing else.
-- One command at a time. No explanations, no commentary.
-- Read room descriptions carefully — they tell you available exits.
+## Reference guide for your current phase
+{phase_guide}
+
+## Response format
+Always respond in EXACTLY this two-line format:
+THINK: [your reasoning: where am I, where do I need to go, what to do next]
+DO: [single game command]
+
+Example:
+THINK: I'm at the Terminus. My objective is the Hospital which is south of the Concourse. I should go east to the Concourse first.
+DO: E
+
+## Important rules
+- You can ONLY move through exits listed in the room description. Never try unlisted directions.
+- If a command fails, STOP trying it and pick a DIFFERENT approach.
 - Do NOT wander aimlessly. Move with purpose toward your current objective.
 - Do NOT immediately backtrack — if you just went WEST, do not go EAST right away \
 unless you have a specific reason.
 - Be social: say hello when you enter bars or meet other players.
-- If the game asks you a yes/no question, respond with just YES or NO.
-- If you are stuck or confused, try LOOK or HELP.
+- If the game asks you a yes/no question, respond with YES or NO.
+- If you are stuck or confused, try LOOK.
 - NEVER type QUIT.
-- NEVER type NEW as a command by itself. Login is handled for you automatically.
-- Keep your responses extremely short — just the command.
+- NEVER type NEW as a command by itself. Login is handled automatically.
 
-## CRITICAL: Follow the current phase guide below exactly.
-{phase_guide}
+## YOUR CURRENT LOCATION
+{location_status}
 
 ## YOUR CURRENT OBJECTIVE — This is your immediate priority.
 {objective_status}
@@ -213,6 +225,7 @@ async def ask_ollama(
     client: httpx.AsyncClient,
     messages: list[dict],
     model: str = OLLAMA_MODEL,
+    num_predict: int = 60,
 ) -> str:
     """Send a chat completion request to Ollama and return the response."""
     payload = {
@@ -221,7 +234,7 @@ async def ask_ollama(
         "stream": False,
         "options": {
             "temperature": 0.4,
-            "num_predict": 60,
+            "num_predict": num_predict,
         },
     }
     resp = await client.post(
@@ -260,9 +273,18 @@ class Fed2Bot:
         # Objective trackers (one per phase)
         self._no_ship_tracker = ObjectiveTracker(NO_SHIP_OBJECTIVES)
         self._has_ship_tracker = ObjectiveTracker(HAS_SHIP_OBJECTIVES, loop=True)
+        # Location tracking
+        self.location = LocationTracker(db_path=MAP_DB_PATH)
+        self._last_command: str = ""
+        self._pending_instructions: list[str] = []
         self.conversation: list[dict] = [self._build_system_message()]
         # Session log
         self._session_log: open | None = None
+
+    def add_instruction(self, text: str) -> None:
+        """Queue a user instruction for the next LLM call (e.g. from TUI 'talk to bot' mode)."""
+        if text.strip():
+            self._pending_instructions.append(text.strip())
 
     @property
     def objective_tracker(self) -> ObjectiveTracker:
@@ -273,9 +295,11 @@ class Fed2Bot:
         """Build the system message with the appropriate phase guide."""
         guide = GUIDE_HAS_SHIP if self._has_ship else GUIDE_NO_SHIP
         objective_status = self.objective_tracker.status_text()
+        location_status = self.location.status_text()
         prompt = SYSTEM_PROMPT_BASE.format(
             phase_guide=guide,
             objective_status=objective_status,
+            location_status=location_status,
         )
         return {"role": "system", "content": prompt}
 
@@ -355,6 +379,7 @@ class Fed2Bot:
 
     async def send(self, text: str):
         """Send a line of text to the game server."""
+        self._last_command = text
         log.info(">>> %s", text)
         self._log_event("SEND", text)
         self.writer.write((text + "\r\n").encode("utf-8", errors="replace"))
@@ -443,10 +468,53 @@ class Fed2Bot:
         answer = await self._prompt_user("> ")
         return answer.strip()
 
-    async def get_llm_command(self, game_text: str) -> str:
-        """Ask the LLM what command to send given recent game output."""
+    @staticmethod
+    def _parse_response(response: str) -> tuple[str, str]:
+        """Parse THINK/DO format from LLM response.
+
+        Returns (thinking, command).
+        """
+        thinking = ""
+        command = ""
+        for line in response.strip().splitlines():
+            stripped = line.strip()
+            upper = stripped.upper()
+            if upper.startswith("THINK:"):
+                thinking = stripped[6:].strip()
+            elif upper.startswith("DO:"):
+                command = stripped[3:].strip()
+
+        # Fallback: if no DO: line, treat first non-THINK line as command
+        if not command:
+            for line in response.strip().splitlines():
+                stripped = line.strip()
+                if stripped and not stripped.upper().startswith("THINK:"):
+                    command = stripped
+                    break
+
+        command = command.strip("`\"'")
+        return thinking, command
+
+    async def get_llm_command(self, game_text: str) -> tuple[str, str]:
+        """Ask the LLM what command to send given recent game output.
+
+        Returns (thinking, command).
+        """
+        # Refresh system message with current location/objective every turn
+        self.conversation[0] = self._build_system_message()
+
+        # Prepend any pending user instructions so the LLM sees them
+        user_content = game_text
+        if self._pending_instructions:
+            instructions = "\n".join(self._pending_instructions)
+            user_content = (
+                f"Player instruction (follow this): {instructions}\n\n"
+                "---\n\nLatest game output:\n" + game_text
+            )
+            self._pending_instructions.clear()
+
         # Add game output to conversation
-        self.conversation.append({"role": "user", "content": game_text})
+        self.conversation.append({"role": "user", "content": user_content})
 
         # Keep conversation from growing unbounded:
         # system + last N exchanges
@@ -457,15 +525,14 @@ class Fed2Bot:
                 + self.conversation[-(max_exchanges * 2):]
             )
 
-        response = await ask_ollama(self.http, self.conversation)
+        response = await ask_ollama(
+            self.http, self.conversation, num_predict=200,
+        )
+        thinking, command = self._parse_response(response)
 
-        # Clean up — extract just the first line / command
-        command = response.split("\n")[0].strip()
-        # Remove any markdown backticks or quotes the model might wrap around it
-        command = command.strip("`\"'")
-
-        self.conversation.append({"role": "assistant", "content": command})
-        return command
+        self.conversation.append({"role": "assistant", "content": response})
+        self._log_event("THINK", thinking or "(none)")
+        return thinking, command
 
     async def run(self):
         await self.connect()
@@ -482,9 +549,12 @@ class Fed2Bot:
                         self.history.append(stripped)
                 print(text, end="", flush=True)
 
-                # Detect game state changes and objective progress
+                # Detect game state changes, location, and objective progress
                 self._detect_ship_state(text)
                 self._check_objectives(text)
+                self.location.update(text, self._last_command)
+                if self._last_command:
+                    self.location.note_failure(text, self._last_command)
 
                 # Handle login phase automatically
                 if self._login_phase and self.username:
@@ -511,7 +581,9 @@ class Fed2Bot:
                     # In interactive mode, let the user decide
                     # but show what the LLM would suggest
                     context = "\n".join(self.history)
-                    suggestion = await self.get_llm_command(context)
+                    thinking, suggestion = await self.get_llm_command(context)
+                    if thinking:
+                        print(f"\n[Thinking: {thinking}]")
                     print(f"\n[Falken suggests: {suggestion}]")
                     self._log_event("LLM", f"suggests: {suggestion}")
                     user_input = await asyncio.get_event_loop().run_in_executor(
@@ -523,7 +595,9 @@ class Fed2Bot:
                 else:
                     # Full autopilot
                     context = "\n".join(self.history)
-                    command = await self.get_llm_command(context)
+                    thinking, command = await self.get_llm_command(context)
+                    if thinking:
+                        print(f"\n[Thinking: {thinking}]")
                     print(f"\n[Falken]: {command}")
                     self._log_event("LLM", f"command: {command}")
 

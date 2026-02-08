@@ -1,0 +1,226 @@
+[12:47:55] [SESSION] Started at 2026-02-08T12:47:55.538793
+[12:47:57] [RECV] 
+[12:47:57] [RECV]                         Alan Lenton's Federation 2
+[12:47:57] [RECV]                             Community Edition
+[12:47:57] [RECV]            Copyright (c) 1985-2016 Interactive Broadcasting Ltd
+[12:47:57] [RECV]                   2018 and beyond via the Fed2 Community
+[12:47:57] [RECV]                          Welcome to Federation 2
+[12:47:57] [RECV]                          https://federation2.com
+[12:47:57] [RECV] If you do not have a Federation 2 character, login with the name 'new' (without the quote marks) to create a new character.  Forgot your character? Use 'forgot name' or 'forgot password'
+[12:47:57] [RECV] Login:
+[12:47:57] [SEND] rosieriveuse
+[12:47:59] [RECV] Password:
+[12:47:59] [SEND] rosie1234
+[12:48:02] [RECV] 
+[12:48:02] [RECV] Linking to Federation DataSpace. As you step into the link you see a sign saying, 'Knock hard. Life is deaf.'
+[12:48:02] [RECV] Welcome to Fed2 Community Edition! See HELP CHANGES for updates in F2CE.
+[12:48:02] [RECV] Sign up for the F2CE newsletter: https://groups.google.com/forum/#!forum/fed2-community
+[12:48:02] [RECV] Imperial Customs Service shed
+[12:48:02] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[12:48:02] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[12:48:02] [RECV] You can see two exits: north and out.
+[12:48:02] [RECV] You can see the manager.
+[12:48:02] [RECV] 
+[12:48:02] [RECV] Last reset at Sun Feb  8 14:07:15 2026
+[12:48:02] [RECV] You have logged in for 1 day. You'll earn a Slithy Tove in 4 days!
+[12:48:11] [THINK] I am currently in the Imperial Customs Service shed, but my objective is to get life insurance at the Hospital which requires me to go to the Spaceport Concourse first and then move south to reach the hospital. The available exit that will help me progress towards my goal is north.
+[12:48:11] [LLM] command: N
+[12:48:11] [SEND] N
+[12:48:13] [RECV] Your comm unit crackles with a message from Groatking, "if you buy a Short contract you are hoping the price goes down."
+[12:48:13] [RECV] Terminus
+[12:48:13] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:48:13] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:48:13] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:48:13] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:48:19] [THINK] I am now at the Terminus where there are multiple exits but my goal is still to get life insurance which means heading towards the Hospital located south of the Spaceport Concourse. The next step should be moving south from here.
+[12:48:19] [LLM] command: S
+[12:48:19] [SEND] S
+[12:48:22] [RECV] Imperial Customs Service shed
+[12:48:22] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[12:48:22] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[12:48:22] [RECV] You can see two exits: north and out.
+[12:48:22] [RECV] You can see the manager.
+[12:48:30] [THINK] I have returned to the Imperial Customs Service shed by accident after moving south from the Terminus. My objective is still to get life insurance at the Hospital, so I need to move back towards the Spaceport Concourse which is north of here.
+[12:48:30] [LLM] command: N
+[12:48:30] [SEND] N
+[12:48:33] [RECV] Terminus
+[12:48:33] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:48:33] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:48:33] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:48:33] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:48:41] [THINK] I am back at the Terminus now. My objective is still to get life insurance which means heading towards the Hospital via the Spaceport Concourse. The next step should be moving south from here.
+[12:48:41] [LLM] command: S
+[12:48:41] [SEND] S
+[12:48:45] [RECV] Imperial Customs Service shed
+[12:48:45] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[12:48:45] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[12:48:45] [RECV] You can see two exits: north and out.
+[12:48:45] [RECV] You can see the manager.
+[12:48:45] [RECV] Your comm unit crackles with a message from Mina, "so for traders I should list long contracts?"
+[12:48:53] [THINK] It seems I've moved around too much again. My goal is to get life insurance at the Hospital. The Spaceport Concourse is north of here and that's where I need to go next.
+[12:48:53] [LLM] command: N
+[12:48:53] [SEND] N
+[12:48:56] [RECV] Terminus
+[12:48:56] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:48:56] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:48:56] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:48:56] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:49:04] [THINK] I'm back at the Terminus again. My objective remains getting life insurance at the Hospital. The Spaceport Concourse is north of here and that's where I need to go next.
+[12:49:04] [LLM] command: N
+[12:49:04] [SEND] N
+[12:49:07] [RECV] Spaceport
+[12:49:07] [RECV]    Earth's main spaceport is huge, as you would expect for the most important planet in the Solar System. Humankind may have spread through the Galaxy, but the power still lies on the home planet.
+[12:49:07] [RECV]    South of you lie the terminus buildings, and north is the shuttle landing area.
+[12:49:07] [RECV] You can see these exits: north, east, south, west, and northwest.
+[12:49:15] [THINK] I'm currently at the Spaceport. My objective remains getting life insurance at the Hospital which is to the south of the Concourse. The next step is to go to the Concourse first.
+[12:49:15] [LLM] command: S
+[12:49:15] [SEND] S
+[12:49:17] [RECV] Terminus
+[12:49:17] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:49:17] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:49:17] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:49:17] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:49:26] [THINK] I am at the Terminus again. My objective is still to get life insurance at the Hospital which is located further down towards the Spaceport Concourse area. To proceed, I need to move closer to the concourse.
+[12:49:26] [LLM] command: S
+[12:49:26] [SEND] S
+[12:49:28] [RECV] Imperial Customs Service shed
+[12:49:28] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[12:49:28] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[12:49:28] [RECV] You can see two exits: north and out.
+[12:49:28] [RECV] You can see the manager.
+[12:49:35] [THINK] I am currently at the Imperial Customs Service shed which is not necessary for my objective. My goal is to get life insurance, so I need to go back to the Terminus and move towards the Spaceport Concourse where the Hospital is located.
+[12:49:35] [LLM] command: N
+[12:49:35] [SEND] N
+[12:49:38] [RECV] Terminus
+[12:49:38] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:49:38] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:49:38] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:49:38] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:49:44] [THINK] I need to get back to the Terminus from the Imperial Customs Service shed since my objective is to head towards the Hospital which is located near the Spaceport Concourse.
+[12:49:44] [LLM] command: N
+[12:49:44] [SEND] N
+[12:49:47] [RECV] Spaceport
+[12:49:47] [RECV]    Earth's main spaceport is huge, as you would expect for the most important planet in the Solar System. Humankind may have spread through the Galaxy, but the power still lies on the home planet.
+[12:49:47] [RECV]    South of you lie the terminus buildings, and north is the shuttle landing area.
+[12:49:47] [RECV] You can see these exits: north, east, south, west, and northwest.
+[12:49:53] [THINK] I'm currently at the Imperial Customs Service shed, but my objective is to get back to the Terminus so that I can head towards the Hospital for life insurance.
+[12:49:53] [LLM] command: N
+[12:49:53] [SEND] N
+[12:49:55] [RECV] Earth shuttle landing pad
+[12:49:55] [RECV]   This is the main landing area of the Earth's spaceport, where shuttles are berthed, waiting to take their owners up to their ships in orbit. The area is immense, and stretches away to the south and the west. A long way to the south you can see the outline of the terminus buildings.
+[12:49:55] [RECV]    North is a small featureless building, made from concrete, and northeast an office where ship repairs can be arranged.
+[12:49:55] [RECV] You can see these exits: north, northeast, southeast, south, southwest, and west.
+[12:49:55] [RECV] Standing at the edge of the landing pad is a system display cabinet. If you look directly at it you can see it clearly, but when it is at the edge of your vision it seems to flicker in an odd fashion.
+[12:50:02] [THINK] I'm currently at the Earth shuttle landing pad and need to head towards the Hospital for life insurance. The next step should be moving south from here to get closer to the Spaceport Concourse.
+[12:50:02] [LLM] command: S
+[12:50:02] [SEND] S
+[12:50:05] [RECV] Spaceport
+[12:50:05] [RECV]    Earth's main spaceport is huge, as you would expect for the most important planet in the Solar System. Humankind may have spread through the Galaxy, but the power still lies on the home planet.
+[12:50:05] [RECV]    South of you lie the terminus buildings, and north is the shuttle landing area.
+[12:50:05] [RECV] You can see these exits: north, east, south, west, and northwest.
+[12:50:11] [THINK] I need to move towards the Hospital which is in the direction of the Spaceport Concourse. From here, moving south will take me closer to my objective.
+[12:50:11] [LLM] command: S
+[12:50:11] [SEND] S
+[12:50:14] [RECV] Terminus
+[12:50:14] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:50:14] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:50:14] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:50:14] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:50:22] [THINK] I am currently at the Terminus where there are multiple exits but my objective is still to get to the Hospital for life insurance which is located in a different area of Earth spaceport. The next logical step from here would be moving towards the Spaceport Concourse.
+[12:50:22] [LLM] command: S
+[12:50:22] [SEND] S
+[12:50:25] [RECV] Imperial Customs Service shed
+[12:50:25] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[12:50:25] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[12:50:25] [RECV] You can see two exits: north and out.
+[12:50:25] [RECV] You can see the manager.
+[12:50:34] [THINK] I am currently at the Imperial Customs Service shed, which is not part of my objective path to get life insurance. The Hospital where I need to buy insurance is south of the Spaceport Concourse. From here, I should go back to the Terminus and then move towards the concourse.
+[12:50:34] [LLM] command: OUT
+[12:50:34] [SEND] OUT
+[12:50:37] [RECV] Terminus
+[12:50:37] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:50:37] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:50:37] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:50:37] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:50:50] [THINK] I am currently at the Imperial Customs Service shed, but my objective is to buy life insurance which requires me to go to the Hospital located south of the Spaceport Concourse. The next logical step is to return to the Terminus from where I can proceed towards the Concourse.
+[12:50:50] [LLM] command: OUT
+[12:50:50] [SEND] OUT
+[12:50:52] [RECV] Spaceport
+[12:50:52] [RECV]    Earth's main spaceport is huge, as you would expect for the most important planet in the Solar System. Humankind may have spread through the Galaxy, but the power still lies on the home planet.
+[12:50:52] [RECV]    South of you lie the terminus buildings, and north is the shuttle landing area.
+[12:50:52] [RECV] You can see these exits: north, east, south, west, and northwest.
+[12:51:01] [THINK] I am currently at the Spaceport which is close to the Concourse where the Hospital should be located for buying life insurance. The next step is to move towards the concourse area.
+[12:51:01] [LLM] command: S
+[12:51:01] [SEND] S
+[12:51:03] [RECV] Terminus
+[12:51:03] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:51:03] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:51:03] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:51:03] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:51:16] [THINK] I am currently at the Spaceport Concourse (Terminus), which seems to be central to navigating around Earth's spaceport area. The Hospital should be located in a direction that leads towards the Commercial District from here, but it is not directly listed as an exit option from this room. My next step would be to move south towards the Imperial Customs Service shed and then find another way to reach the Hospital.
+[12:51:16] [LLM] command: S
+[12:51:16] [SEND] S
+[12:51:18] [RECV] Imperial Customs Service shed
+[12:51:18] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[12:51:18] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[12:51:18] [RECV] You can see two exits: north and out.
+[12:51:18] [RECV] You can see the manager.
+[12:51:27] [THINK] I am currently at the Imperial Customs Service shed which is not part of my path towards getting life insurance at the Hospital. My objective is to go south from the Terminus to reach the Spaceport Concourse, then move east or west as necessary to find the Hospital.
+[12:51:28] [LLM] command: N
+[12:51:28] [SEND] N
+[12:51:30] [RECV] Terminus
+[12:51:30] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:51:30] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:51:30] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:51:30] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:51:39] [THINK] I mistakenly went into the Imperial Customs Service shed instead of moving towards the Spaceport Concourse. My objective remains to reach the Hospital for life insurance. To get there, I need to go back to the Terminus then proceed South to the Spaceport Concourse.
+[12:51:39] [LLM] command: N
+[12:51:39] [SEND] N
+[12:51:41] [RECV] Spaceport
+[12:51:41] [RECV]    Earth's main spaceport is huge, as you would expect for the most important planet in the Solar System. Humankind may have spread through the Galaxy, but the power still lies on the home planet.
+[12:51:41] [RECV]    South of you lie the terminus buildings, and north is the shuttle landing area.
+[12:51:41] [RECV] You can see these exits: north, east, south, west, and northwest.
+[12:51:48] [THINK] I am currently in the Imperial Customs Service shed which is not part of my objective path to get life insurance at the Hospital. My next step should be going back to the Terminus from here.
+[12:51:48] [LLM] command: N
+[12:51:48] [SEND] N
+[12:51:51] [RECV] Earth shuttle landing pad
+[12:51:51] [RECV]   This is the main landing area of the Earth's spaceport, where shuttles are berthed, waiting to take their owners up to their ships in orbit. The area is immense, and stretches away to the south and the west. A long way to the south you can see the outline of the terminus buildings.
+[12:51:51] [RECV]    North is a small featureless building, made from concrete, and northeast an office where ship repairs can be arranged.
+[12:51:51] [RECV] You can see these exits: north, northeast, southeast, south, southwest, and west.
+[12:51:51] [RECV] Standing at the edge of the landing pad is a system display cabinet. If you look directly at it you can see it clearly, but when it is at the edge of your vision it seems to flicker in an odd fashion.
+[12:51:58] [THINK] I have returned to the Terminus from the Imperial Customs Service shed and my next step is to head towards the Spaceport Concourse which lies east of here.
+[12:51:58] [LLM] command: E
+[12:51:58] [SEND] E
+[12:52:00] [RECV] The fence around the spaceport stops you from moving in that direction.
+[12:52:07] [THINK] I am currently at the Earth shuttle landing pad and need to move towards the Spaceport Concourse which lies south of here according to previous descriptions.
+[12:52:07] [LLM] command: S
+[12:52:07] [SEND] S
+[12:52:09] [RECV] Spaceport
+[12:52:09] [RECV]    Earth's main spaceport is huge, as you would expect for the most important planet in the Solar System. Humankind may have spread through the Galaxy, but the power still lies on the home planet.
+[12:52:09] [RECV]    South of you lie the terminus buildings, and north is the shuttle landing area.
+[12:52:09] [RECV] You can see these exits: north, east, south, west, and northwest.
+[12:52:18] [THINK] I am currently at the Spaceport and need to move towards the Hospital which is located in the Concourse area. The next step should be moving South from here to reach the Terminus.
+[12:52:18] [LLM] command: S
+[12:52:18] [SEND] S
+[12:52:21] [RECV] Terminus
+[12:52:21] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:52:21] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:52:21] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:52:21] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:52:21] [RECV] The tannoy goes bing-bong and an artificial voice says, "Passengers for the colony ship Mayflower, please board now. Good luck and bon voyage."
+[12:52:28] [THINK] I need to move towards the Spaceport Concourse which is north of here in order to proceed closer to my objective of getting life insurance at the Hospital.
+[12:52:28] [LLM] command: N
+[12:52:28] [SEND] N
+[12:52:30] [RECV] Spaceport
+[12:52:30] [RECV]    Earth's main spaceport is huge, as you would expect for the most important planet in the Solar System. Humankind may have spread through the Galaxy, but the power still lies on the home planet.
+[12:52:30] [RECV]    South of you lie the terminus buildings, and north is the shuttle landing area.
+[12:52:30] [RECV] You can see these exits: north, east, south, west, and northwest.
+[12:52:37] [THINK] I am currently at the Spaceport and need to head towards the Hospital which is located in the Spaceport Concourse that lies south of here according to previous information.
+[12:52:37] [LLM] command: S
+[12:52:37] [SEND] S
+[12:52:40] [RECV] Terminus
+[12:52:40] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:52:40] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:52:40] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:52:40] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:52:44] [SESSION] Ended
