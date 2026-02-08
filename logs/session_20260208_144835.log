@@ -1,0 +1,44 @@
+[14:48:35] [SESSION] Started at 2026-02-08T14:48:35.216559
+[14:48:37] [RECV] 
+[14:48:37] [RECV]                         Alan Lenton's Federation 2
+[14:48:37] [RECV]                             Community Edition
+[14:48:37] [RECV]            Copyright (c) 1985-2016 Interactive Broadcasting Ltd
+[14:48:37] [RECV]                   2018 and beyond via the Fed2 Community
+[14:48:37] [RECV]                          Welcome to Federation 2
+[14:48:37] [RECV]                          https://federation2.com
+[14:48:37] [RECV] If you do not have a Federation 2 character, login with the name 'new' (without the quote marks) to create a new character.  Forgot your character? Use 'forgot name' or 'forgot password'
+[14:48:37] [RECV] Login:
+[14:48:37] [SEND] rosieriveuse
+[14:48:39] [RECV] Password:
+[14:48:39] [SEND] rosie1234
+[14:48:42] [RECV] 
+[14:48:42] [RECV] Linking to Federation DataSpace. As you step into the link you see a sign saying, 'Knock hard. Life is deaf.'
+[14:48:42] [RECV] Welcome to Fed2 Community Edition! See HELP CHANGES for updates in F2CE.
+[14:48:42] [RECV] Sign up for the F2CE newsletter: https://groups.google.com/forum/#!forum/fed2-community
+[14:48:42] [RECV] Meeting point
+[14:48:42] [RECV]    The waiting area of Earth's busy starport is crowded with people from many races and species. A symbiotic Altairian pairing paces up and down impatiently, waving its matched set of tentacles, while a group of small wheel-like aliens from one of the outer planets rolls through the throng.
+[14:48:42] [RECV]    There is a booth in one corner to offer help to those who are new to Federation DataSpace. On the booth is a speaker and a big red button. A sign tells you that to get help, you should type 'press button'.
+[14:48:42] [RECV] You can see two exits: east and out.
+[14:48:42] [RECV] Cypher is here. 
+[14:48:42] [RECV]   
+[14:48:42] [RECV] There are new messages on the notice board since you last checked it.
+[14:48:42] [RECV] 
+[14:48:42] [RECV] Last reset at Sun Feb  8 14:07:15 2026
+[14:48:42] [RECV] You have logged in for 1 day. You'll earn a Slithy Tove in 4 days!
+[14:48:47] [THINK] I need to head east to the next location from the Meeting Point.
+[14:48:47] [LLM] command: E
+[14:48:47] [SEND] E
+[14:48:50] [RECV] Terminus
+[14:48:50] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[14:48:50] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[14:48:50] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[14:48:50] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[14:48:55] [THINK] I need to go south towards the Spaceport Concourse and then find the Hospital from there.
+[14:48:55] [LLM] command: S
+[14:48:55] [SEND] S
+[14:48:58] [RECV] Imperial Customs Service shed
+[14:48:58] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[14:48:58] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[14:48:58] [RECV] You can see two exits: north and out.
+[14:48:58] [RECV] You can see the manager.
+[14:49:05] [SESSION] Ended

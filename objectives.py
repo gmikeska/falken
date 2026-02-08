@@ -142,11 +142,16 @@ HAS_SHIP_OBJECTIVES = [
 class ObjectiveTracker:
     """Tracks ordered objectives and detects completion from game text."""
 
-    def __init__(self, objectives: list[Objective], loop: bool = False):
+    def __init__(
+        self,
+        objectives: list[Objective],
+        loop: bool = False,
+        start_index: int = 0,
+    ):
         self.objectives = objectives
         self.loop = loop
-        self.current_index = 0
-        self.completed: list[str] = []
+        self.current_index = min(start_index, len(objectives))
+        self.completed = [obj.id for obj in objectives[: self.current_index]]
 
     @property
     def current(self) -> Objective | None:

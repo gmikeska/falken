@@ -1,0 +1,43 @@
+[15:57:17] [SESSION] Started at 2026-02-08T15:57:17.902213
+[15:57:20] [RECV] 
+[15:57:20] [RECV]                         Alan Lenton's Federation 2
+[15:57:20] [RECV]                             Community Edition
+[15:57:20] [RECV]            Copyright (c) 1985-2016 Interactive Broadcasting Ltd
+[15:57:20] [RECV]                   2018 and beyond via the Fed2 Community
+[15:57:20] [RECV]                          Welcome to Federation 2
+[15:57:20] [RECV]                          https://federation2.com
+[15:57:20] [RECV] If you do not have a Federation 2 character, login with the name 'new' (without the quote marks) to create a new character.  Forgot your character? Use 'forgot name' or 'forgot password'
+[15:57:20] [RECV] Login:
+[15:57:20] [SEND] rosieriveuse
+[15:57:22] [RECV] Password:
+[15:57:22] [SEND] rosie1234
+[15:57:24] [RECV] 
+[15:57:24] [RECV] Linking to Federation DataSpace. As you step into the link you see a sign saying, 'Knock hard. Life is deaf.'
+[15:57:24] [RECV] Welcome to Fed2 Community Edition! See HELP CHANGES for updates in F2CE.
+[15:57:24] [RECV] Sign up for the F2CE newsletter: https://groups.google.com/forum/#!forum/fed2-community
+[15:57:24] [RECV] Meeting point
+[15:57:24] [RECV]    The waiting area of Earth's busy starport is crowded with people from many races and species. A symbiotic Altairian pairing paces up and down impatiently, waving its matched set of tentacles, while a group of small wheel-like aliens from one of the outer planets rolls through the throng.
+[15:57:24] [RECV]    There is a booth in one corner to offer help to those who are new to Federation DataSpace. On the booth is a speaker and a big red button. A sign tells you that to get help, you should type 'press button'.
+[15:57:24] [RECV] You can see two exits: east and out.
+[15:57:24] [RECV] Cypher is here. 
+[15:57:24] [RECV] 
+[15:57:24] [RECV] Last reset at Sun Feb  8 14:07:15 2026
+[15:57:24] [RECV] You have logged in for 1 day. You'll earn a Slithy Tove in 4 days!
+[15:57:31] [THINK] I need to head east from the Meeting Point towards the Spaceport Concourse as my next step to get to the Hospital.
+[15:57:31] [LLM] command: E
+[15:57:31] [SEND] E
+[15:57:34] [RECV] Your comm unit crackles with a message from Oola, "thanks!"
+[15:57:34] [RECV] Terminus
+[15:57:34] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[15:57:34] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[15:57:34] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[15:57:34] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[15:57:42] [THINK] I am at the Terminus now. My objective is still to get to the Hospital which is south of the Concourse. I should go south from here towards the Commercial District where the Hospital is located.
+[15:57:42] [LLM] command: S
+[15:57:42] [SEND] S
+[15:57:44] [RECV] Imperial Customs Service shed
+[15:57:44] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[15:57:44] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[15:57:44] [RECV] You can see two exits: north and out.
+[15:57:44] [RECV] You can see the manager.
+[15:57:49] [SESSION] Ended

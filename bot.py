@@ -42,7 +42,7 @@ from objectives import (
     NO_SHIP_OBJECTIVES,
     HAS_SHIP_OBJECTIVES,
 )
-from location import LocationTracker
+from location import LocationTracker, _command_to_direction
 
 log = logging.getLogger("falken")
 
@@ -133,6 +133,9 @@ unless you have a specific reason.
 - If you are stuck or confused, try LOOK.
 - NEVER type QUIT.
 - NEVER type NEW as a command by itself. Login is handled automatically.
+- If a PLAYER INSTRUCTION appears below, it OVERRIDES your current objective. Do what the player asked.
+
+{player_instruction_section}
 
 ## YOUR CURRENT LOCATION
 {location_status}
@@ -251,12 +254,23 @@ async def ask_ollama(
 
 LOGS_DIR = Path(__file__).parent / "logs"
 
+# Obvious phrases that mean movement was blocked (avoids AI call for common cases)
+MOVEMENT_BLOCKED_PHRASES = (
+    "can't move",
+    "cannot go",
+    "can't go",
+    "blocks your way",
+    "blocks the way",
+)
+
 
 class Fed2Bot:
     def __init__(self, username: str, password: str, interactive: bool = False):
         self.username = username
         self.password = password
         self.interactive = interactive
+        # When True, we've injected "buy insurance" after detecting wake-at-hospital; clear when leaving hospital
+        self._injected_hospital_insurance: bool = False
         self.reader: asyncio.StreamReader | None = None
         self.writer: asyncio.StreamWriter | None = None
         self.history: deque[str] = deque(maxlen=CONTEXT_LINES)
@@ -270,21 +284,117 @@ class Fed2Bot:
         self._creating_character = self.username.lower() == "new"
         # Game state tracking
         self._has_ship = False
-        # Objective trackers (one per phase)
-        self._no_ship_tracker = ObjectiveTracker(NO_SHIP_OBJECTIVES)
+        # Objective trackers (one per phase); skip insurance by default (only buy if we wake at hospital after dying)
+        self._no_ship_tracker = ObjectiveTracker(
+            NO_SHIP_OBJECTIVES, start_index=1
+        )
         self._has_ship_tracker = ObjectiveTracker(HAS_SHIP_OBJECTIVES, loop=True)
         # Location tracking
         self.location = LocationTracker(db_path=MAP_DB_PATH)
         self._last_command: str = ""
         self._pending_instructions: list[str] = []
+        self._active_instruction: str | None = None  # shown in system prompt for N turns
+        self._instruction_turns_left: int = 0
+        # Pathfinding: when set, send these commands one per turn until arrival or failure
+        self._nav_path: list[str] = []
+        self._nav_target: str | None = None
+        self._last_was_nav: bool = False
+        self._room_before_nav: str | None = None  # room name when we sent last nav command
+        self._pending_nav_to: str | None = None  # after LOOK response, pathfind to this destination
         self.conversation: list[dict] = [self._build_system_message()]
         # Session log
         self._session_log: open | None = None
 
     def add_instruction(self, text: str) -> None:
-        """Queue a user instruction for the next LLM call (e.g. from TUI 'talk to bot' mode)."""
-        if text.strip():
-            self._pending_instructions.append(text.strip())
+        """Queue a user instruction for the next LLM call (e.g. from TUI 'talk to bot' mode).
+        If the instruction says to go back to / resume the objective, all instructions are cleared.
+        """
+        raw = text.strip()
+        if not raw:
+            return
+        lower = raw.lower()
+        # "go back to your objective", "resume objective", "forget my instruction", etc.
+        resume_phrases = (
+            "back to your objective",
+            "back to the objective",
+            "resume your objective",
+            "resume the objective",
+            "forget my instruction",
+            "ignore my instruction",
+            "cancel my instruction",
+            "clear instruction",
+            "no instruction",
+            "follow your objective",
+            "stick to your objective",
+        )
+        if any(p in lower for p in resume_phrases):
+            self._pending_instructions.clear()
+            self._active_instruction = None
+            self._instruction_turns_left = 0
+            self._log_event("INSTRUCTION", f"(cleared all) {raw}")
+            return
+        self._pending_instructions = [raw]  # replace any previous
+        self._log_event("INSTRUCTION", raw)
+
+    def _parse_go_to_destination(self, instruction: str) -> str | None:
+        """If instruction looks like 'go (back) to (the) X' or 'navigate to X', return X."""
+        lower = instruction.strip().lower()
+        # "go back to the Terminus", "navigate to Terminus", "go to Hospital"
+        for prefix in ("go back to the ", "go back to ", "navigate to the ", "navigate to ", "go to the ", "go to ", "head to the ", "head to ", "travel to the ", "travel to ", "towards the ", "towards "):
+            if lower.startswith(prefix):
+                place = instruction.strip()[len(prefix):].strip()
+                return place if place else None
+        return None
+
+    def _maybe_start_nav_from_instruction(self) -> None:
+        """If there are pending 'go to X' instructions, promote them and request LOOK for nav start.
+        Pathfinding runs after the LOOK response (see _start_nav_after_look).
+        """
+        if not self._pending_instructions:
+            return
+        self._active_instruction = "\n".join(self._pending_instructions)
+        self._pending_instructions.clear()
+        self._instruction_turns_left = 5
+        dest = self._parse_go_to_destination(self._active_instruction)
+        if dest and self.location.current:
+            self._pending_nav_to = dest  # loop will send LOOK; we pathfind after LOOK response
+
+    def _start_nav_after_look(self) -> None:
+        """After a LOOK response, run pathfinding from current location and set _nav_path."""
+        if not self._pending_nav_to or not self.location.current:
+            return
+        dest = self._pending_nav_to
+        self._pending_nav_to = None
+        path = self.location.find_path_to(dest)
+        if path:
+            self._nav_path = path
+            self._nav_target = dest
+            log.info("Path to %s (from LOOK): %d steps", dest, len(path))
+            self._log_event("NAV", f"Path to {dest}: {len(path)} steps (from LOOK)")
+        else:
+            log.info("Nav: no path to %s", dest)
+            self._log_event("NAV", f"No path to {dest}")
+
+    async def _ask_ai_movement_blocked(self, text: str) -> bool:
+        """Ask the LLM whether the game text indicates movement was blocked. Returns True if yes."""
+        if not self.http:
+            return False
+        snippet = text.strip()[:1000]  # limit token use
+        prompt = (
+            "Does the following game message indicate that the player's movement was blocked, "
+            "or that they cannot move in that direction? Reply with only YES or NO.\n\nMessage:\n"
+            + snippet
+        )
+        try:
+            response = await ask_ollama(
+                self.http,
+                [{"role": "user", "content": prompt}],
+                num_predict=10,
+            )
+            return response.strip().upper().startswith("YES")
+        except Exception as e:
+            log.debug("AI movement-blocked check failed: %s", e)
+            return False
 
     @property
     def objective_tracker(self) -> ObjectiveTracker:
@@ -296,10 +406,19 @@ class Fed2Bot:
         guide = GUIDE_HAS_SHIP if self._has_ship else GUIDE_NO_SHIP
         objective_status = self.objective_tracker.status_text()
         location_status = self.location.status_text()
+        if self._active_instruction:
+            player_section = (
+                "## PLAYER INSTRUCTION (DO THIS NOW)\n"
+                f"{self._active_instruction}\n\n"
+                "This overrides your current objective. Follow it until done."
+            )
+        else:
+            player_section = ""
         prompt = SYSTEM_PROMPT_BASE.format(
             phase_guide=guide,
             objective_status=objective_status,
             location_status=location_status,
+            player_instruction_section=player_section,
         )
         return {"role": "system", "content": prompt}
 
@@ -319,6 +438,37 @@ class Fed2Bot:
                 self._log_event("OBJECTIVE", f"Next: {current.goal}")
             return True
         return False
+
+    def _check_hospital_after_death(self, text: str) -> None:
+        """If we're at the hospital and text suggests we just woke up after dying, inject buy-insurance instruction."""
+        if self._has_ship:
+            return
+        if not self.location.current:
+            return
+        room_lower = self.location.current.name.lower()
+        if "hospital" not in room_lower:
+            self._injected_hospital_insurance = False
+            return
+        text_lower = text.lower()
+        wake_cues = (
+            "wake up",
+            "wake ",
+            "clone",
+            "get-well",
+            "get well",
+            "recreated",
+            "your belongings",
+            "surrounded by get-well",
+        )
+        if not any(cue in text_lower for cue in wake_cues):
+            return
+        if self._injected_hospital_insurance:
+            return
+        self.add_instruction(
+            "Buy insurance now. You just woke up at the hospital after dying."
+        )
+        self._injected_hospital_insurance = True
+        log.info("At hospital after death: injected buy-insurance instruction.")
 
     def _detect_ship_state(self, text: str):
         """Scan game output for cues that the player owns a ship."""
@@ -500,18 +650,18 @@ class Fed2Bot:
 
         Returns (thinking, command).
         """
-        # Refresh system message with current location/objective every turn
+        # Promote any pending instructions so the LLM sees them (and nav may be started)
+        self._maybe_start_nav_from_instruction()
+        # Refresh system message with current location/objective (and active instruction)
         self.conversation[0] = self._build_system_message()
 
-        # Prepend any pending user instructions so the LLM sees them
+        # Prepend active instruction to user message too so the LLM definitely sees it
         user_content = game_text
-        if self._pending_instructions:
-            instructions = "\n".join(self._pending_instructions)
+        if self._active_instruction:
             user_content = (
-                f"Player instruction (follow this): {instructions}\n\n"
+                f"Player instruction (follow this): {self._active_instruction}\n\n"
                 "---\n\nLatest game output:\n" + game_text
             )
-            self._pending_instructions.clear()
 
         # Add game output to conversation
         self.conversation.append({"role": "user", "content": user_content})
@@ -532,6 +682,13 @@ class Fed2Bot:
 
         self.conversation.append({"role": "assistant", "content": response})
         self._log_event("THINK", thinking or "(none)")
+
+        # Keep showing the instruction for a few turns, then clear
+        if self._instruction_turns_left > 0:
+            self._instruction_turns_left -= 1
+            if self._instruction_turns_left == 0:
+                self._active_instruction = None
+
         return thinking, command
 
     async def run(self):
@@ -553,8 +710,54 @@ class Fed2Bot:
                 self._detect_ship_state(text)
                 self._check_objectives(text)
                 self.location.update(text, self._last_command)
+                self._check_hospital_after_death(text)
                 if self._last_command:
-                    self.location.note_failure(text, self._last_command)
+                    direction = _command_to_direction(self._last_command)
+                    if direction:
+                        lower = text.lower()
+                        blocked = any(p in lower for p in MOVEMENT_BLOCKED_PHRASES) or await self._ask_ai_movement_blocked(text)
+                        if blocked:
+                            self.location.record_movement_blocked(self._last_command)
+                    else:
+                        self.location.note_failure(text, self._last_command)
+
+                # Clear nav on arrival, failed move, or when room didn't change (blocked/bounced)
+                if self._nav_target and self.location.current:
+                    if self.location.current.name.lower() == self._nav_target.lower():
+                        self._nav_path = []
+                        self._nav_target = None
+                        self._room_before_nav = None
+                        log.info("Nav: arrived at %s", self.location.current.name)
+                        self._log_event("NAV", "Arrived")
+                if self._last_was_nav:
+                    if self.location.is_stuck:
+                        self._nav_path = []
+                        self._nav_target = None
+                        self._room_before_nav = None
+                        log.info("Nav: cleared (move failed)")
+                        self._log_event("NAV", "Cleared (move failed)")
+                    elif self._room_before_nav and self.location.current and self.location.current.name == self._room_before_nav:
+                        self._nav_path = []
+                        self._nav_target = None
+                        self._room_before_nav = None
+                        log.info("Nav: cleared (room unchanged - blocked or invalid path)")
+                        self._log_event("NAV", "Cleared (room unchanged)")
+                self._last_was_nav = False
+                self._room_before_nav = None
+
+                # If we sent LOOK for nav, we now have fresh location; run pathfinding
+                self._start_nav_after_look()
+
+                # Promote pending instructions; may set _pending_nav_to (then we send LOOK next)
+                self._maybe_start_nav_from_instruction()
+
+                # Send LOOK to get current room before pathfinding
+                if self._pending_nav_to:
+                    self._log_event("NAV", "LOOK (confirm location)")
+                    log.info("Nav: sending LOOK to confirm location before path to %s", self._pending_nav_to)
+                    await self.send("LOOK")
+                    await asyncio.sleep(0.5)
+                    continue
 
                 # Handle login phase automatically
                 if self._login_phase and self.username:
@@ -576,6 +779,18 @@ class Fed2Bot:
                         answer = await self._handle_creation_step(text)
                         await self.send(answer)
                         continue
+
+                # Execute next nav step if we have a path
+                if self._nav_path:
+                    cmd = self._nav_path.pop(0)
+                    self._last_was_nav = True
+                    self._room_before_nav = self.location.current.name if self.location.current else None
+                    self._log_event("NAV", cmd)
+                    log.info("Nav: %s", cmd)
+                    print(f"\n[Falken (nav)]: {cmd}")
+                    await self.send(cmd)
+                    await asyncio.sleep(0.5)
+                    continue
 
                 if self.interactive:
                     # In interactive mode, let the user decide

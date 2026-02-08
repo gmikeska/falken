@@ -20,8 +20,9 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import RichLog, Input, Header, Footer, Static
 
-from bot import Fed2Bot, ask_ollama, CREATION_SYSTEM_PROMPT
+from bot import Fed2Bot, ask_ollama, CREATION_SYSTEM_PROMPT, MOVEMENT_BLOCKED_PHRASES
 from config import FED2_HOST, FED2_PORT, FED2_USERNAME, FED2_PASSWORD
+from location import _command_to_direction
 
 log = logging.getLogger("falken.tui")
 
@@ -241,8 +242,51 @@ class FalkenApp(App):
                 # Update location
                 if self.bot.location.update(text, self.bot._last_command):
                     self._refresh_status()
+                self.bot._check_hospital_after_death(text)
                 if self.bot._last_command:
-                    self.bot.location.note_failure(text, self.bot._last_command)
+                    direction = _command_to_direction(self.bot._last_command)
+                    if direction:
+                        lower = text.lower()
+                        blocked = any(p in lower for p in MOVEMENT_BLOCKED_PHRASES) or await self.bot._ask_ai_movement_blocked(text)
+                        if blocked:
+                            self.bot.location.record_movement_blocked(self.bot._last_command)
+                    else:
+                        self.bot.location.note_failure(text, self.bot._last_command)
+
+                # Clear nav on arrival, failed move, or when room didn't change (blocked/bounced)
+                if self.bot._nav_target and self.bot.location.current:
+                    if self.bot.location.current.name.lower() == self.bot._nav_target.lower():
+                        self.bot._nav_path = []
+                        self.bot._nav_target = None
+                        self.bot._room_before_nav = None
+                        self._system("Nav: arrived.")
+                if self.bot._last_was_nav:
+                    if self.bot.location.is_stuck:
+                        self.bot._nav_path = []
+                        self.bot._nav_target = None
+                        self.bot._room_before_nav = None
+                        self._system("Nav: cleared (move failed).")
+                    elif self.bot._room_before_nav and self.bot.location.current and self.bot.location.current.name == self.bot._room_before_nav:
+                        self.bot._nav_path = []
+                        self.bot._nav_target = None
+                        self.bot._room_before_nav = None
+                        self._system("Nav: cleared (room unchanged).")
+                self.bot._last_was_nav = False
+                self.bot._room_before_nav = None
+
+                # If we sent LOOK for nav, we now have fresh location; run pathfinding
+                self.bot._start_nav_after_look()
+
+                # Promote pending instructions; may set _pending_nav_to (then we send LOOK next)
+                self.bot._maybe_start_nav_from_instruction()
+
+                # Send LOOK to get current room before pathfinding
+                if self.bot._pending_nav_to:
+                    self.bot._log_event("NAV", "LOOK (confirm location)")
+                    self._system("Nav: LOOK to confirm location...")
+                    await self.bot.send("LOOK")
+                    await asyncio.sleep(0.5)
+                    continue
 
                 # ── Login (automatic) ─────────────────────────────────
                 if self.bot._login_phase and self.bot.username:
@@ -263,6 +307,17 @@ class FalkenApp(App):
                         await self.bot.send(answer)
                         continue
 
+                # ── Execute next nav step if we have a path ──────────
+                if self.bot._nav_path:
+                    cmd = self.bot._nav_path.pop(0)
+                    self.bot._last_was_nav = True
+                    self.bot._room_before_nav = self.bot.location.current.name if self.bot.location.current else None
+                    self.bot._log_event("NAV", cmd)
+                    self._falken(f"[Falken (nav)]: {cmd}")
+                    await self.bot.send(cmd)
+                    await asyncio.sleep(0.5)
+                    continue
+
                 # ── Normal play ───────────────────────────────────────
                 context = "\n".join(self.bot.history)
                 thinking, command = await self.bot.get_llm_command(context)
@@ -278,7 +333,7 @@ class FalkenApp(App):
                     self.bot._log_event("LLM", f"suggests: {command}")
                     self._pending_suggestion = command
                     if not self._input_to_bot:
-                        cmd_input.placeholder = (
+                        self.query_one("#cmd", Input).placeholder = (
                             f"Enter=accept '{command}' │ type to override"
                         )
                     else:

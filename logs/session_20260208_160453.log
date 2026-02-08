@@ -1,0 +1,128 @@
+[16:04:53] [SESSION] Started at 2026-02-08T16:04:53.086031
+[16:04:55] [RECV] 
+[16:04:55] [RECV]                         Alan Lenton's Federation 2
+[16:04:55] [RECV]                             Community Edition
+[16:04:55] [RECV]            Copyright (c) 1985-2016 Interactive Broadcasting Ltd
+[16:04:55] [RECV]                   2018 and beyond via the Fed2 Community
+[16:04:55] [RECV]                          Welcome to Federation 2
+[16:04:55] [RECV]                          https://federation2.com
+[16:04:55] [RECV] If you do not have a Federation 2 character, login with the name 'new' (without the quote marks) to create a new character.  Forgot your character? Use 'forgot name' or 'forgot password'
+[16:04:55] [RECV] Login:
+[16:04:55] [SEND] rosieriveuse
+[16:04:57] [RECV] Password:
+[16:04:57] [SEND] rosie1234
+[16:05:00] [RECV] 
+[16:05:00] [RECV] Linking to Federation DataSpace. As you step into the link you see a sign saying, 'Knock hard. Life is deaf.'
+[16:05:00] [RECV] Welcome to Fed2 Community Edition! See HELP CHANGES for updates in F2CE.
+[16:05:00] [RECV] Sign up for the F2CE newsletter: https://groups.google.com/forum/#!forum/fed2-community
+[16:05:00] [RECV] Imperial Customs Service shed
+[16:05:00] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[16:05:00] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[16:05:00] [RECV] You can see two exits: north and out.
+[16:05:00] [RECV] You can see the manager.
+[16:05:00] [RECV] 
+[16:05:00] [RECV] Last reset at Sun Feb  8 14:07:15 2026
+[16:05:00] [RECV] You have logged in for 1 day. You'll earn a Slithy Tove in 4 days!
+[16:05:07] [THINK] I am currently in the Imperial Customs Service shed, and my objective is to get to GA HQ to obtain a Shipowner's Permit. The next step is to go north from here.
+[16:05:07] [LLM] command: N
+[16:05:07] [SEND] N
+[16:05:10] [RECV] Terminus
+[16:05:10] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[16:05:10] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[16:05:10] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[16:05:10] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[16:05:17] [THINK] I am now at the Terminus concourse where many beings are present. My next step is to head towards the Commercial District to find GA HQ for my permit.
+[16:05:17] [LLM] command: E
+[16:05:17] [SEND] E
+[16:05:20] [RECV] Terminus
+[16:05:20] [RECV]    This is a circulation area within the terminus. Huge signs hang in mid-air - apparently of their own volition - pointing east, south and west. The west sign says 'SHIPS'. The south sign says 'ENTRY', but a sticky label has been added saying 'TEMPORARY EXIT'. The east sign has been covered over so you don't know what lies in that direction. To the northeast is an open door with a brass plaque saying 'Magellan Society'.
+[16:05:20] [RECV] You can see these exits: northeast, east, south, and west.
+[16:05:28] [THINK] I am at the Terminus concourse again, but my objective is to head towards the Commercial District for GA HQ. The next move should be heading south from here.
+[16:05:28] [LLM] command: S
+[16:05:28] [SEND] S
+[16:05:31] [RECV] Terminus entrance
+[16:05:31] [RECV]    The entrance to the terminus is supposed to be one way, because of the enormous numbers of beings that use the spaceport, so you are only supposed to go north into the terminus from here. However, due to a problem with the exit doors out of the building, this entrance is also serving as a temporary southern way out of the building.
+[16:05:31] [RECV] You can see these exits: north, south, and in.
+[16:05:42] [THINK] I am at the Terminus entrance where there's an issue with the exit doors, but my objective remains to head towards GA HQ in the Commercial District. The next move should be heading south from here as it seems this is a temporary exit.
+[16:05:42] [LLM] command: S
+[16:05:42] [SEND] S
+[16:05:45] [RECV] Main road
+[16:05:45] [RECV]    The road widens appreciably here, to allow room for transit vehicles to drop passengers off outside the main entrance to the spaceport, which lies to your north. The road continues to the northeast and the south. Steps lead up to the monorail station where you can catch a train to other parts of the city for a flat-rate fare of 34 groats.
+[16:05:45] [RECV]    A small office building lies to the west. A hologram sign above the door tells you it belongs to Armstrong Cuthbert, Inc.
+[16:05:45] [RECV] You can see these exits: north, northeast, south, west, and up.
+[16:05:56] [THINK] I am now on the Main road where there are multiple directions available but my goal is to head towards GA HQ in the Commercial District. The next move should be heading southwest from here as it's likely closer to the Commercial District.
+[16:05:56] [LLM] command: SW
+[16:05:56] [SEND] SW
+[16:05:58] [RECV] You can't move in that direction.
+[16:06:07] [THINK] It seems I cannot go southwest from the Main road as there is no exit listed in that direction. My next best option would be to head east towards what might lead me closer to the Commercial District where GA HQ is located.
+[16:06:07] [LLM] command: E
+[16:06:07] [SEND] E
+[16:06:10] [RECV] You can't move in that direction.
+[16:06:17] [THINK] I am still on the Main road and need to find a way towards GA HQ. The next logical step is to head northeast as it's one of the available exits from here and might lead closer to my destination.
+[16:06:17] [LLM] command: NE
+[16:06:17] [SEND] NE
+[16:06:20] [RECV] Perimeter road
+[16:06:20] [RECV]    The road runs round the edge of the spaceport from the northeast to the southwest. Above you, you can see shuttles on their final approach to the landing area; it feels like they are going to land right on top of you!
+[16:06:20] [RECV]    You can see several people staring at the shuttles through binoculars. "Look," one of them says, "That's a Gorgonzola-class shuttle, a Mark IV if I am not mistaken, with the modified tail-fin and vari-speed wipers. You don't see many of those." Another is writing the shuttle's registration number down in a notebook. You realize they are ship-spotters. How sad!
+[16:06:20] [RECV] You can see two exits: northeast and southwest.
+[16:06:20] [RECV] You can see a police box.
+[16:06:31] [THINK] I am currently on the Perimeter road, but my objective is to find GA HQ which is located in the Commercial District. Northeast seems like it might lead me closer to that area since I need to move towards the center of the spaceport where commercial buildings are typically found.
+[16:06:31] [LLM] command: NE
+[16:06:31] [SEND] NE
+[16:06:34] [RECV] Perimeter road
+[16:06:34] [RECV]    The road runs southwest around the edge of the spaceport, and ends here, outside a large door to the west, with a sign saying 'NO ENTRY.' However, the door has been torn out of its frame by a hovercar which careened out of control and crashed into the side of the building; there is an attempt with black and yellow police tape to keep people from using this egress but many are ignoring it and stepping over, or ducking under, the tape to go in and out of the missing door.
+[16:06:34] [RECV]    Southeast is a low workshop. A huge neon sign above its door flashes the message 'JARROW SHIPBUILDERS - HAND-CRAFTED SPACESHIPS'.
+[16:06:34] [RECV] You can see these exits: southeast, southwest, and west.
+[16:06:45] [THINK] I'm on Perimeter road again but need to move towards GA HQ in the Commercial District. The southeast direction seems like it might lead me closer to that area as it could be near Jarrow Shipbuilders or another part of the spaceport complex.
+[16:06:45] [LLM] command: SE
+[16:06:45] [SEND] SE
+[16:06:47] [RECV] Shipyard office
+[16:06:47] [RECV]    This is the office of Jarrow Shipyard (incorporating Woodspring Ship Auctions). A salesdroid stands ready to spring into action and cater to your every whim, in the ship buying department at least. To buy a spaceship, type "BUY SHIP".
+[16:06:47] [RECV]    A large plaque has been mounted onto the wall, positioned so that it is easy to read it with "READ PLAQUE".
+[16:06:47] [RECV]    You can leave the office by going northwest.
+[16:06:47] [RECV] You can see two exits: northwest and out.
+[16:06:58] [THINK] I am currently at Jarrow Shipbuilders' office but my objective is still to get a Shipowner's Permit from GA HQ Licensing Office, which means heading towards the Commercial District next.
+[16:06:58] [LLM] command: NW
+[16:06:58] [SEND] NW
+[16:07:00] [RECV] Perimeter road
+[16:07:00] [RECV]    The road runs southwest around the edge of the spaceport, and ends here, outside a large door to the west, with a sign saying 'NO ENTRY.' However, the door has been torn out of its frame by a hovercar which careened out of control and crashed into the side of the building; there is an attempt with black and yellow police tape to keep people from using this egress but many are ignoring it and stepping over, or ducking under, the tape to go in and out of the missing door.
+[16:07:00] [RECV]    Southeast is a low workshop. A huge neon sign above its door flashes the message 'JARROW SHIPBUILDERS - HAND-CRAFTED SPACESHIPS'.
+[16:07:00] [RECV] You can see these exits: southeast, southwest, and west.
+[16:07:11] [THINK] I have already visited Jarrow Shipbuilders' office to buy a ship, but my current objective is still to get a Shipowner's Permit from the GA HQ Licensing Office. Since I am at Perimeter Road near Jarrow Shipbuilders, I should head towards the Commercial District next.
+[16:07:11] [LLM] command: SW
+[16:07:11] [SEND] SW
+[16:07:13] [RECV] Perimeter road
+[16:07:13] [RECV]    The road runs round the edge of the spaceport from the northeast to the southwest. Above you, you can see shuttles on their final approach to the landing area; it feels like they are going to land right on top of you!
+[16:07:13] [RECV]    You can see several people staring at the shuttles through binoculars. "Look," one of them says, "That's a Gorgonzola-class shuttle, a Mark IV if I am not mistaken, with the modified tail-fin and vari-speed wipers. You don't see many of those." Another is writing the shuttle's registration number down in a notebook. You realize they are ship-spotters. How sad!
+[16:07:13] [RECV] You can see two exits: northeast and southwest.
+[16:07:13] [RECV] You can see a police box.
+[16:07:23] [THINK] I am currently at Perimeter Road near Jarrow Shipbuilders, but my objective is to reach the GA HQ Licensing Office in the Commercial District to get the Shipowner's Permit. The last known direction towards the commercial district was south from Main road.
+[16:07:23] [LLM] command: SW
+[16:07:23] [SEND] SW
+[16:07:26] [RECV] Main road
+[16:07:26] [RECV]    The road widens appreciably here, to allow room for transit vehicles to drop passengers off outside the main entrance to the spaceport, which lies to your north. The road continues to the northeast and the south. Steps lead up to the monorail station where you can catch a train to other parts of the city for a flat-rate fare of 34 groats.
+[16:07:26] [RECV]    A small office building lies to the west. A hologram sign above the door tells you it belongs to Armstrong Cuthbert, Inc.
+[16:07:26] [RECV] You can see these exits: north, northeast, south, west, and up.
+[16:07:36] [THINK] I am currently at Perimeter Road near Jarrow Shipbuilders, but my objective is to reach the GA HQ Licensing Office in the Commercial District to get the Shipowner's Permit. The last known direction towards the commercial district was south from Main road.
+[16:07:36] [LLM] command: SW
+[16:07:36] [SEND] SW
+[16:07:39] [RECV] You can't move in that direction.
+[16:07:45] [THINK] I am currently at Perimeter Road near Jarrow Shipbuilders but need to head towards GA HQ in the Commercial District for my permit. The last known path suggests moving southwest from here will bring me closer to Main Road where I can proceed south towards the commercial district.
+[16:07:45] [LLM] command: SW
+[16:07:45] [SEND] SW
+[16:07:48] [RECV] You can't move in that direction.
+[16:07:57] [THINK] I am back at Perimeter Road near Jarrow Shipbuilders. My goal is to reach the Commercial District for the GA HQ building where I need to get my ship permit. The last known path indicates moving southwest from here will lead me closer to Main Road, and then south towards the commercial district.
+[16:07:57] [LLM] command: SW
+[16:07:57] [SEND] SW
+[16:07:59] [RECV] You can't move in that direction.
+[16:08:07] [THINK] I am currently at the Main Road near Jarrow Shipbuilders. My objective is to reach the Commercial District where GA HQ is located. Based on previous knowledge, going south from here should lead me closer to the commercial area.
+[16:08:07] [LLM] command: S
+[16:08:07] [SEND] S
+[16:08:10] [RECV] Main road
+[16:08:10] [RECV]    This is a north/south road with an imposing set of wrought-iron gates to the west. The gates are ajar, and you can see the remnants of some "crime scene: do not cross" yellow and black tape flapping in the breeze.
+[16:08:10] [RECV]    Opposite the gates is the entrance to a nondescript building which appears to have been erected in a hurry, using sloppy construction methods.
+[16:08:10] [RECV] You can see these exits: north, east, south, west, and in.
+[16:08:20] [THINK] I am currently at Main Road near Jarrow Shipbuilders, but my objective is to reach the GA HQ for the permit. The Commercial District should be accessible from here by moving towards the southwest direction which seems closer to the goal.
+[16:08:20] [LLM] command: S
+[16:08:20] [SEND] S
+[16:08:20] [SESSION] Ended

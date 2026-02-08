@@ -23,7 +23,7 @@ CONTEXT_LINES = int(os.environ.get("CONTEXT_LINES", "80"))
 FED2_USERNAME = os.environ.get("FED2_USERNAME", "")
 FED2_PASSWORD = os.environ.get("FED2_PASSWORD", "")
 
-# Location map persistence
+# Location map persistence (Fed2; second game will get its own DB)
 MAP_DB_PATH = os.environ.get(
-    "MAP_DB_PATH", str(Path(__file__).resolve().parent / "falken_map.db")
+    "MAP_DB_PATH", str(Path(__file__).resolve().parent / "fed2map.db")
 )

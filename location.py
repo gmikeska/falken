@@ -53,6 +53,22 @@ DIRECTION_INVERSE = {
     "out": "in",
 }
 
+# Canonical direction name -> game command (for pathfinding output)
+DIRECTION_TO_COMMAND = {
+    "north": "N",
+    "south": "S",
+    "east": "E",
+    "west": "W",
+    "northeast": "NE",
+    "northwest": "NW",
+    "southeast": "SE",
+    "southwest": "SW",
+    "up": "U",
+    "down": "D",
+    "in": "IN",
+    "out": "OUT",
+}
+
 
 @dataclass
 class Location:
@@ -77,10 +93,12 @@ EXITS_RE = re.compile(
 )
 
 
-def parse_room(text: str) -> tuple[str, list[str]] | None:
-    """Extract room name and exits from game text.
+def parse_room(text: str) -> tuple[str, list[str], str] | None:
+    """Extract room name, exits, and description from game text.
 
-    Returns (name, exits_list) or None if no room description found.
+    Returns (name, exits_list, description) or None if no room description found.
+    Description is the text between the room name line and the exits line
+    (the indented body paragraphs), stripped of leading/trailing whitespace.
     """
     exits_match = EXITS_RE.search(text)
     if not exits_match:
@@ -93,17 +111,83 @@ def parse_room(text: str) -> tuple[str, list[str]] | None:
 
     # Room name: first non-empty, non-indented line before the exits line
     before_exits = text[: exits_match.start()]
+    lines = before_exits.splitlines()
     room_name = ""
-    for line in before_exits.splitlines():
+    name_line_index = -1
+    for i, line in enumerate(lines):
         stripped = line.strip()
         if stripped and not line.startswith("  ") and not line.startswith("\t"):
             room_name = stripped
+            name_line_index = i
             break
 
     if not room_name:
         return None
 
-    return room_name, exits
+    # Description: everything after the room name line up to the exits line
+    description_lines = lines[name_line_index + 1 :]
+    description = "\n".join(ln.strip() for ln in description_lines).strip()
+
+    return room_name, exits, description
+
+
+# Matches "You can see the X." or "You can see a X." (NPCs and objects). Other players use "X is here."
+YOU_CAN_SEE_RE = re.compile(
+    r"^\s*You can see ((?:the|a|an) .+?)\.\s*$",
+    re.IGNORECASE,
+)
+# Other players: "Cypher is here." — ignore these
+IS_HERE_RE = re.compile(r"^\s*.+ is here\.\s*$", re.IGNORECASE)
+
+# Words that suggest an NPC (person/droid) rather than an object
+NPC_HINT_WORDS = frozenset(
+    {
+        "manager", "bureaucrat", "droid", "guard", "clerk", "person", "salesdroid",
+        "receptionist", "pilot", "captain", "doctor", "nurse", "assistant", "agent",
+        "worker", "vendor", "merchant", "bartender", "waiter", "driver", "guide",
+    }
+)
+
+
+def _entity_kind(description: str) -> str:
+    """Classify as 'npc' or 'object' from the entity description."""
+    lower = description.lower()
+    words = set(re.findall(r"\w+", lower))
+    if words & NPC_HINT_WORDS:
+        return "npc"
+    return "object"
+
+
+def parse_room_entities(text: str) -> list[tuple[str, str]]:
+    """Parse NPCs and objects from room text after the exits line. Ignores other players ('X is here.').
+
+    Returns list of (description, kind) with kind in ('npc', 'object').
+    Only includes lines like 'You can see the manager.' / 'You can see a police box.'
+    """
+    exits_match = EXITS_RE.search(text)
+    if not exits_match:
+        return []
+
+    # Lines after the exits line, until blank line or end (skip leading empty lines)
+    after_exits = text[exits_match.end() :]
+    lines = after_exits.splitlines()
+    entities: list[tuple[str, str]] = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            # Blank line ends the entity block (or skip leading blanks)
+            if entities:
+                break
+            continue
+        if IS_HERE_RE.match(stripped):
+            continue  # other player, skip
+        see_match = YOU_CAN_SEE_RE.match(stripped)
+        if see_match:
+            description = see_match.group(1).strip()
+            if description:
+                kind = _entity_kind(description)
+                entities.append((description, kind))
+    return entities
 
 
 def _command_to_direction(command: str) -> str | None:
@@ -141,6 +225,13 @@ class LocationDB:
                 direction TEXT NOT NULL,
                 to_room_id INTEGER NOT NULL REFERENCES rooms(id),
                 PRIMARY KEY(from_room_id, direction)
+            );
+            CREATE TABLE IF NOT EXISTS room_entities (
+                room_id INTEGER NOT NULL REFERENCES rooms(id),
+                description TEXT NOT NULL,
+                kind TEXT NOT NULL CHECK(kind IN ('npc', 'object')),
+                last_seen REAL NOT NULL,
+                PRIMARY KEY(room_id, description)
             );
         """)
         self._conn.commit()
@@ -180,6 +271,40 @@ class LocationDB:
             (from_room_id, direction, to_room_id),
         )
         self._conn.commit()
+
+    def remove_edge(self, from_room_id: int, direction: str) -> None:
+        """Remove the edge in the given direction from a room (e.g. after 'You can't move')."""
+        self._conn.execute(
+            "DELETE FROM edges WHERE from_room_id = ? AND direction = ?",
+            (from_room_id, direction),
+        )
+        self._conn.commit()
+
+    def upsert_room_entities(
+        self, room_id: int, entities: list[tuple[str, str]]
+    ) -> None:
+        """Record NPCs and objects seen in a room. entities: list of (description, kind) with kind in ('npc', 'object')."""
+        now = time.time()
+        for description, kind in entities:
+            if not description.strip() or kind not in ("npc", "object"):
+                continue
+            self._conn.execute(
+                """
+                INSERT INTO room_entities (room_id, description, kind, last_seen)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(room_id, description) DO UPDATE SET last_seen = excluded.last_seen
+                """,
+                (room_id, description.strip(), kind, now),
+            )
+        self._conn.commit()
+
+    def get_room_entities(self, room_id: int) -> list[tuple[str, str]]:
+        """Return list of (description, kind) for NPCs and objects in this room."""
+        rows = self._conn.execute(
+            "SELECT description, kind FROM room_entities WHERE room_id = ? ORDER BY description",
+            (room_id,),
+        ).fetchall()
+        return [(row["description"], row["kind"]) for row in rows]
 
     def get_room(self, name: str, planet: str, system: str) -> sqlite3.Row | None:
         row = self._conn.execute(
@@ -224,6 +349,68 @@ class LocationDB:
         ).fetchone()
         return row["visit_count"] if row else 0
 
+    def find_path(
+        self,
+        from_room_id: int,
+        to_room_name: str,
+        planet: str,
+        system: str,
+    ) -> list[str] | None:
+        """BFS from from_room_id to a room whose name matches to_room_name (case-insensitive).
+        Returns list of game commands (e.g. ['W', 'N', 'N']) or None if no path.
+        Only considers rooms in the same (planet, system). Returns [] if already at target.
+        """
+        # Room ids in this planet/system
+        rows = self._conn.execute(
+            "SELECT id, name FROM rooms WHERE planet = ? AND system = ?",
+            (planet, system),
+        ).fetchall()
+        room_ids = {row["id"] for row in rows}
+        if from_room_id not in room_ids:
+            return None
+
+        # Resolve target room by name (case-insensitive)
+        to_lower = to_room_name.lower().strip()
+        target_room_id: int | None = None
+        target_room_name: str | None = None
+        for row in rows:
+            if row["name"].lower() == to_lower or to_lower in row["name"].lower():
+                target_room_id = row["id"]
+                target_room_name = row["name"]
+                break
+        if target_room_id is None:
+            return None
+        if from_room_id == target_room_id:
+            return []
+
+        # BFS: (room_id, path_so_far) where path_so_far is list of direction names
+        visited = {from_room_id}
+        queue: deque[tuple[int, list[str]]] = deque([(from_room_id, [])])
+        while queue:
+            room_id, path = queue.popleft()
+            out_edges = self._conn.execute(
+                """
+                SELECT e.direction, e.to_room_id
+                FROM edges e
+                JOIN rooms r ON r.id = e.to_room_id
+                WHERE e.from_room_id = ? AND r.planet = ? AND r.system = ?
+                """,
+                (room_id, planet, system),
+            ).fetchall()
+            for row in out_edges:
+                direction, to_id = row["direction"], row["to_room_id"]
+                if to_id == target_room_id:
+                    # Path is path + [direction]; convert to commands
+                    commands = [
+                        DIRECTION_TO_COMMAND.get(d, d.upper() if d else "?")
+                        for d in path + [direction]
+                    ]
+                    return commands
+                if to_id not in visited and to_id in room_ids:
+                    visited.add(to_id)
+                    queue.append((to_id, path + [direction]))
+        return None
+
     def close(self) -> None:
         self._conn.close()
 
@@ -254,7 +441,7 @@ class LocationTracker:
         if result is None:
             return False
 
-        name, exits = result
+        name, exits, description = result
         prev_room_id = self._previous_room_id
         prev_name = None
         if self.current:
@@ -265,8 +452,14 @@ class LocationTracker:
             name=name,
             planet=self._current_planet,
             system=self._current_system,
+            description=description or None,
             exits=exits,
         )
+
+        # Record NPCs and objects seen in this room (ignore other players)
+        entities = parse_room_entities(text)
+        if entities:
+            self._db.upsert_room_entities(room_id, entities)
 
         # If we moved (different room) and last command was a direction, record edges
         if prev_room_id is not None and prev_room_id != room_id and last_command:
@@ -301,19 +494,41 @@ class LocationTracker:
         return prev_name is not None and prev_name != name
 
     def note_failure(self, text: str, command: str) -> None:
-        """Record a failed command for loop detection."""
+        """Record a failed command for loop detection (non-movement failures)."""
         lower = text.lower()
         if (
             "can't move" in lower
             or "don't understand" in lower
             or "cannot go" in lower
+            or "blocks your way" in lower
+            or "blocks the way" in lower
+            or "doesn't like to be disturbed" in lower
+            or "pointing you back" in lower
         ):
             self._failed_commands.append(command.strip().upper())
+
+    def record_movement_blocked(self, command: str) -> None:
+        """Record that a movement command was blocked: remove edge and add to failed list."""
+        direction = _command_to_direction(command)
+        if direction and self.current:
+            self._db.remove_edge(self.current.room_id, direction)
+        self._failed_commands.append(command.strip().upper())
 
     @property
     def is_stuck(self) -> bool:
         """True if the bot is stuck repeating failed commands."""
         return len(self._failed_commands) >= 3
+
+    def find_path_to(self, room_name: str) -> list[str] | None:
+        """Return a list of game commands to reach a room by name, or None if no path."""
+        if self.current is None:
+            return None
+        return self._db.find_path(
+            self.current.room_id,
+            room_name,
+            self._current_planet,
+            self._current_system,
+        )
 
     def update_planet(self, planet: str, system: str = "Sol") -> None:
         """Update current planet/system (e.g. after BOARD or planet change)."""
