@@ -1,0 +1,33 @@
+[12:25:21] [SESSION] Started at 2026-02-08T12:25:21.902006
+[12:25:24] [RECV] 
+[12:25:24] [RECV]                         Alan Lenton's Federation 2
+[12:25:24] [RECV]                             Community Edition
+[12:25:24] [RECV]            Copyright (c) 1985-2016 Interactive Broadcasting Ltd
+[12:25:24] [RECV]                   2018 and beyond via the Fed2 Community
+[12:25:24] [RECV]                          Welcome to Federation 2
+[12:25:24] [RECV]                          https://federation2.com
+[12:25:24] [RECV] If you do not have a Federation 2 character, login with the name 'new' (without the quote marks) to create a new character.  Forgot your character? Use 'forgot name' or 'forgot password'
+[12:25:24] [RECV] Login:
+[12:25:24] [SEND] rosieriveuse
+[12:25:26] [RECV] Password:
+[12:25:26] [SEND] rosie1234
+[12:25:28] [RECV] 
+[12:25:28] [RECV] Linking to Federation DataSpace. As you step into the link you see a sign saying, 'Knock hard. Life is deaf.'
+[12:25:28] [RECV] Welcome to Fed2 Community Edition! See HELP CHANGES for updates in F2CE.
+[12:25:28] [RECV] Sign up for the F2CE newsletter: https://groups.google.com/forum/#!forum/fed2-community
+[12:25:28] [RECV] Spaceport
+[12:25:28] [RECV]    Earth's main spaceport is huge, as you would expect for the most important planet in the Solar System. Humankind may have spread through the Galaxy, but the power still lies on the home planet.
+[12:25:28] [RECV]    South of you lie the terminus buildings, and north is the shuttle landing area.
+[12:25:28] [RECV] You can see these exits: north, east, south, west, and northwest.
+[12:25:28] [RECV] 
+[12:25:28] [RECV] Last reset at Sun Feb  8 14:07:15 2026
+[12:25:28] [RECV] You have logged in for 1 day. You'll earn a Slithy Tove in 4 days!
+[12:25:33] [LLM] command: LOGIN new
+[12:25:33] [SEND] LOGIN new
+[12:25:35] [RECV] I'm sorry I don't understand you. Can you put that a different way?
+[12:25:41] [LLM] command: LOGIN new
+[12:25:41] [SEND] LOGIN new
+[12:25:44] [RECV] I'm sorry I don't understand you. Can you put that a different way?
+[12:25:45] [LLM] command: LOGIN new
+[12:25:45] [SEND] LOGIN new
+[12:25:46] [SESSION] Ended

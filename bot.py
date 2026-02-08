@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#     "httpx>=0.27",
+# ]
+# ///
 """
 Falken — an AI bot that plays Federation 2 via Ollama.
 
@@ -111,9 +117,9 @@ Gengineer → Magnate → Plutocrat.
 unless you have a specific reason.
 - Be social: say hello when you enter bars or meet other players.
 - If the game asks you a yes/no question, respond with just YES or NO.
-- If you see a login prompt, provide the appropriate credential.
 - If you are stuck or confused, try LOOK or HELP.
 - NEVER type QUIT.
+- NEVER type NEW as a command by itself. Login is handled for you automatically.
 - Keep your responses extremely short — just the command.
 
 ## CRITICAL: Follow the current phase guide below exactly.

@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#     "httpx>=0.27",
+#     "textual>=0.70",
+# ]
+# ///
 """Falken TUI — Textual-based interface for the Federation 2 bot."""
 
 import argparse
