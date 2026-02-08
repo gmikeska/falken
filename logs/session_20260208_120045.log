@@ -1,0 +1,69 @@
+[12:00:45] [SESSION] Started at 2026-02-08T12:00:45.666932
+[12:00:48] [RECV] 
+[12:00:48] [RECV]                         Alan Lenton's Federation 2
+[12:00:48] [RECV]                             Community Edition
+[12:00:48] [RECV]            Copyright (c) 1985-2016 Interactive Broadcasting Ltd
+[12:00:48] [RECV]                   2018 and beyond via the Fed2 Community
+[12:00:48] [RECV]                          Welcome to Federation 2
+[12:00:48] [RECV]                          https://federation2.com
+[12:00:48] [RECV] If you do not have a Federation 2 character, login with the name 'new' (without the quote marks) to create a new character.  Forgot your character? Use 'forgot name' or 'forgot password'
+[12:00:48] [RECV] Login:
+[12:00:48] [SEND] rosieriveuse
+[12:00:50] [RECV] Password:
+[12:00:50] [SEND] rosie1234
+[12:00:52] [RECV] 
+[12:00:52] [RECV] Linking to Federation DataSpace. As you step into the link you see a sign saying, 'Knock hard. Life is deaf.'
+[12:00:52] [RECV] Welcome to Fed2 Community Edition! See HELP CHANGES for updates in F2CE.
+[12:00:52] [RECV] Sign up for the F2CE newsletter: https://groups.google.com/forum/#!forum/fed2-community
+[12:00:52] [RECV] Terminus entrance
+[12:00:52] [RECV]    The entrance to the terminus is supposed to be one way, because of the enormous numbers of beings that use the spaceport, so you are only supposed to go north into the terminus from here. However, due to a problem with the exit doors out of the building, this entrance is also serving as a temporary southern way out of the building.
+[12:00:52] [RECV] You can see these exits: north, south, and in.
+[12:00:52] [RECV] 
+[12:00:52] [RECV] Last reset at Sun Feb  8 14:07:15 2026
+[12:00:52] [RECV] You have logged in for 1 day. You'll earn a Slithy Tove in 4 days!
+[12:00:52] [RECV] SPYNET REPORT: Industrialist Blau has entered Federation DataSpace.
+[12:00:55] [LLM] command: LOOK
+[12:00:55] [SEND] LOOK
+[12:00:58] [RECV] Terminus entrance
+[12:00:58] [RECV]    The entrance to the terminus is supposed to be one way, because of the enormous numbers of beings that use the spaceport, so you are only supposed to go north into the terminus from here. However, due to a problem with the exit doors out of the building, this entrance is also serving as a temporary southern way out of the building.
+[12:00:58] [RECV] You can see these exits: north, south, and in.
+[12:00:58] [LLM] command: IN
+[12:00:58] [SEND] IN
+[12:01:02] [RECV] Terminus
+[12:01:02] [RECV]    This is a circulation area within the terminus. Huge signs hang in mid-air - apparently of their own volition - pointing east, south and west. The west sign says 'SHIPS'. The south sign says 'ENTRY', but a sticky label has been added saying 'TEMPORARY EXIT'. The east sign has been covered over so you don't know what lies in that direction. To the northeast is an open door with a brass plaque saying 'Magellan Society'.
+[12:01:02] [RECV] You can see these exits: northeast, east, south, and west.
+[12:01:02] [RECV] SPYNET REPORT: Manufacturer Gin has entered Federation DataSpace.
+[12:01:03] [LLM] command: SOUTH
+[12:01:03] [SEND] SOUTH
+[12:01:06] [RECV] Terminus entrance
+[12:01:06] [RECV]    The entrance to the terminus is supposed to be one way, because of the enormous numbers of beings that use the spaceport, so you are only supposed to go north into the terminus from here. However, due to a problem with the exit doors out of the building, this entrance is also serving as a temporary southern way out of the building.
+[12:01:06] [RECV] You can see these exits: north, south, and in.
+[12:01:07] [LLM] command: NORTH
+[12:01:07] [SEND] NORTH
+[12:01:10] [RECV] Terminus
+[12:01:10] [RECV]    This is a circulation area within the terminus. Huge signs hang in mid-air - apparently of their own volition - pointing east, south and west. The west sign says 'SHIPS'. The south sign says 'ENTRY', but a sticky label has been added saying 'TEMPORARY EXIT'. The east sign has been covered over so you don't know what lies in that direction. To the northeast is an open door with a brass plaque saying 'Magellan Society'.
+[12:01:10] [RECV] You can see these exits: northeast, east, south, and west.
+[12:01:11] [LLM] command: WEST
+[12:01:11] [SEND] WEST
+[12:01:13] [RECV] Terminus
+[12:01:13] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:01:13] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:01:13] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:01:13] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:01:17] [LLM] command: SOUTH
+[12:01:17] [SEND] SOUTH
+[12:01:20] [RECV] Imperial Customs Service shed
+[12:01:20] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[12:01:20] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[12:01:20] [RECV] You can see two exits: north and out.
+[12:01:20] [RECV] You can see the manager.
+[12:01:24] [LLM] command: NORTH
+[12:01:24] [SEND] NORTH
+[12:01:26] [RECV] Terminus
+[12:01:26] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:01:26] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:01:26] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:01:26] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:01:29] [LLM] command: SOUTH
+[12:01:29] [SEND] SOUTH
+[12:01:30] [SESSION] Ended

@@ -1,0 +1,592 @@
+#!/usr/bin/env python3
+"""
+Falken — an AI bot that plays Federation 2 via Ollama.
+
+Connects to the Fed2 game server over TCP, reads text output,
+feeds it to a local Ollama model, and sends back the model's
+chosen commands.
+"""
+
+import argparse
+import asyncio
+import logging
+import os
+import re
+import sys
+import time
+from collections import deque
+from datetime import datetime
+from pathlib import Path
+
+import httpx
+
+from config import (
+    CONTEXT_LINES,
+    FED2_HOST,
+    FED2_PORT,
+    FED2_PASSWORD,
+    FED2_USERNAME,
+    OLLAMA_MODEL,
+    OLLAMA_URL,
+    READ_SETTLE_DELAY,
+)
+from objectives import (
+    ObjectiveTracker,
+    NO_SHIP_OBJECTIVES,
+    HAS_SHIP_OBJECTIVES,
+)
+
+log = logging.getLogger("falken")
+
+# ── Telnet byte constants ────────────────────────────────────────────
+IAC  = bytes([255])
+DONT = bytes([254])
+DO   = bytes([253])
+WONT = bytes([252])
+WILL = bytes([251])
+SB   = bytes([250])
+SE   = bytes([240])
+
+TELNET_COMMANDS = {WILL, WONT, DO, DONT}
+
+
+# ── Guides ────────────────────────────────────────────────────────────
+
+GUIDES_DIR = Path(__file__).parent / "guides"
+
+def _load_guide(name: str) -> str:
+    path = GUIDES_DIR / name
+    if path.exists():
+        return path.read_text()
+    return ""
+
+GUIDE_NO_SHIP = _load_guide("no_ship.md")
+GUIDE_HAS_SHIP = _load_guide("has_ship.md")
+
+
+# ── System prompt ────────────────────────────────────────────────────
+
+SYSTEM_PROMPT_BASE = """\
+You are Falken, an AI playing the text-based space trading game Federation 2.
+
+## How the game works
+- Federation 2 is a MUD-style game. You type short commands and receive text descriptions.
+- You start as a Groundhog on Earth with no ship.
+- Progression: Groundhog → Commander → Captain → Adventurer → Merchant → Trader → \
+Industrialist → Manufacturer → Financier → Founder → Engineer → Technocrat → \
+Gengineer → Magnate → Plutocrat.
+
+## Key commands
+- Movement: N, S, E, W, NE, NW, SE, SW, IN, OUT, UP, DOWN
+- LOOK — see current room and who's here
+- GLANCE — brief room description
+- EXAMINE <thing> — examine something/someone
+- SCORE — see your stats
+- HELP — general help
+- HELP <topic> — help on a topic
+- WHO — list online players
+- COM <message> — talk to everyone in the game
+- SAY <message> — talk to people in your room
+- BOARD — board your personal shuttle (go to/from ship) — ONLY if you own a ship
+- BUY FUEL — buy a full tank of fuel (do it on the ground, cheaper) — ONLY if you own a ship
+- WORK — view the job board — ONLY if you own a ship
+- AC <number> — accept a job from the board
+- COLLECT — pick up cargo at Armstrong Cuthbert office
+- BUY <item> — buy something
+- BUY INSURANCE — buy life insurance at the hospital
+- BRIBE CLERK — bribe the clerk for a ship permit (at the GA HQ licensing office)
+- BUY SHIP — buy a ship at Jarrow Shipbuilders
+- INVENTORY or INV — see what you're carrying
+- BALANCE — check your bank balance
+- REPAY <amount> — repay your loan
+- STATUS — ship status
+- QUIT — leave the game (NEVER use this unless explicitly told to)
+
+## Important rules for you
+- Respond with ONLY the single game command you want to execute. Nothing else.
+- One command at a time. No explanations, no commentary.
+- Read room descriptions carefully — they tell you available exits.
+- Do NOT wander aimlessly. Move with purpose toward your current objective.
+- Do NOT immediately backtrack — if you just went WEST, do not go EAST right away \
+unless you have a specific reason.
+- Be social: say hello when you enter bars or meet other players.
+- If the game asks you a yes/no question, respond with just YES or NO.
+- If you see a login prompt, provide the appropriate credential.
+- If you are stuck or confused, try LOOK or HELP.
+- NEVER type QUIT.
+- Keep your responses extremely short — just the command.
+
+## CRITICAL: Follow the current phase guide below exactly.
+{phase_guide}
+
+## YOUR CURRENT OBJECTIVE — This is your immediate priority.
+{objective_status}
+"""
+
+
+CREATION_SYSTEM_PROMPT = """\
+You are Falken, helping a user create a new character in Federation 2.
+
+The game server is asking character creation questions. Your job:
+1. Read the server's output.
+2. Explain to the user what the server is asking, in plain friendly language.
+3. Ask the user what they'd like to answer.
+4. Keep it brief — one or two sentences max.
+
+Do NOT answer for the user. Do NOT send game commands. Just translate and ask.
+If the server is confirming something or showing info (not asking a question), \
+say so briefly.
+"""
+
+
+# ── Telnet helpers ───────────────────────────────────────────────────
+
+def strip_telnet(data: bytes) -> bytes:
+    """Remove telnet negotiation sequences from raw data."""
+    out = bytearray()
+    i = 0
+    while i < len(data):
+        if data[i:i+1] == IAC:
+            if i + 1 < len(data):
+                cmd = data[i+1:i+2]
+                if cmd in TELNET_COMMANDS:
+                    i += 3  # IAC + CMD + OPTION
+                    continue
+                elif cmd == SB:
+                    # skip until IAC SE
+                    end = data.find(IAC + SE, i)
+                    if end == -1:
+                        break
+                    i = end + 2
+                    continue
+                elif cmd == IAC:
+                    out.append(255)
+                    i += 2
+                    continue
+                else:
+                    i += 2
+                    continue
+            else:
+                break
+        else:
+            out.append(data[i])
+            i += 1
+    return bytes(out)
+
+
+def make_telnet_response(data: bytes) -> bytes:
+    """Auto-respond to telnet negotiations (refuse everything)."""
+    responses = bytearray()
+    i = 0
+    while i < len(data):
+        if data[i:i+1] == IAC and i + 2 < len(data):
+            cmd = data[i+1:i+2]
+            opt = data[i+2:i+3]
+            if cmd == DO:
+                responses.extend(IAC + WONT + opt)
+            elif cmd == WILL:
+                responses.extend(IAC + DONT + opt)
+            i += 3
+        else:
+            i += 1
+    return bytes(responses)
+
+
+# ── ANSI escape stripper ─────────────────────────────────────────────
+
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
+def strip_ansi(text: str) -> str:
+    return ANSI_RE.sub("", text)
+
+
+# ── Ollama client ────────────────────────────────────────────────────
+
+async def ask_ollama(
+    client: httpx.AsyncClient,
+    messages: list[dict],
+    model: str = OLLAMA_MODEL,
+) -> str:
+    """Send a chat completion request to Ollama and return the response."""
+    payload = {
+        "model": model,
+        "messages": messages,
+        "stream": False,
+        "options": {
+            "temperature": 0.4,
+            "num_predict": 60,
+        },
+    }
+    resp = await client.post(
+        f"{OLLAMA_URL}/api/chat",
+        json=payload,
+        timeout=120.0,
+    )
+    resp.raise_for_status()
+    body = resp.json()
+    return body["message"]["content"].strip()
+
+
+# ── Main bot loop ────────────────────────────────────────────────────
+
+LOGS_DIR = Path(__file__).parent / "logs"
+
+
+class Fed2Bot:
+    def __init__(self, username: str, password: str, interactive: bool = False):
+        self.username = username
+        self.password = password
+        self.interactive = interactive
+        self.reader: asyncio.StreamReader | None = None
+        self.writer: asyncio.StreamWriter | None = None
+        self.history: deque[str] = deque(maxlen=CONTEXT_LINES)
+        self.http: httpx.AsyncClient | None = None
+        self._last_recv: float = 0.0
+        # Track login state
+        self._login_phase = True
+        self._sent_username = False
+        self._sent_password = False
+        # Character creation: when username is 'new', prompt the user
+        self._creating_character = self.username.lower() == "new"
+        # Game state tracking
+        self._has_ship = False
+        # Objective trackers (one per phase)
+        self._no_ship_tracker = ObjectiveTracker(NO_SHIP_OBJECTIVES)
+        self._has_ship_tracker = ObjectiveTracker(HAS_SHIP_OBJECTIVES, loop=True)
+        self.conversation: list[dict] = [self._build_system_message()]
+        # Session log
+        self._session_log: open | None = None
+
+    @property
+    def objective_tracker(self) -> ObjectiveTracker:
+        """Return the active objective tracker for the current phase."""
+        return self._has_ship_tracker if self._has_ship else self._no_ship_tracker
+
+    def _build_system_message(self) -> dict:
+        """Build the system message with the appropriate phase guide."""
+        guide = GUIDE_HAS_SHIP if self._has_ship else GUIDE_NO_SHIP
+        objective_status = self.objective_tracker.status_text()
+        prompt = SYSTEM_PROMPT_BASE.format(
+            phase_guide=guide,
+            objective_status=objective_status,
+        )
+        return {"role": "system", "content": prompt}
+
+    def _check_objectives(self, text: str) -> bool:
+        """Check game text for objective completion. Returns True on advance."""
+        tracker = self.objective_tracker
+        if tracker.check(text):
+            self._log_event("OBJECTIVE", f"Completed: {tracker.completed[-1]}")
+            # If all no-ship objectives done, switch to has-ship phase
+            if not self._has_ship and tracker.all_done:
+                log.info("All no-ship objectives done — switching to has-ship phase.")
+                self._has_ship = True
+            # Rebuild system message with new objective
+            self.conversation[0] = self._build_system_message()
+            current = self.objective_tracker.current
+            if current:
+                self._log_event("OBJECTIVE", f"Next: {current.goal}")
+            return True
+        return False
+
+    def _detect_ship_state(self, text: str):
+        """Scan game output for cues that the player owns a ship."""
+        if self._has_ship:
+            return  # already detected
+        lower = text.lower()
+        ship_cues = [
+            "you bought a ship",
+            "you are now the proud owner",
+            "your ship is in orbit",
+            "shuttle lifts off",
+            "ship's bridge",
+            "you board the shuttle",
+            "loan of",  # ship loan confirmation
+            "rank: commander",
+        ]
+        if any(cue in lower for cue in ship_cues):
+            log.info("Ship detected! Switching to has-ship phase.")
+            self._has_ship = True
+            # Rebuild the system message with the new guide
+            self.conversation[0] = self._build_system_message()
+
+    def _open_session_log(self):
+        """Open a timestamped session log file."""
+        LOGS_DIR.mkdir(exist_ok=True)
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        path = LOGS_DIR / f"session_{ts}.log"
+        self._session_log = open(path, "w", encoding="utf-8")
+        self._log_event("SESSION", f"Started at {datetime.now().isoformat()}")
+        log.info("Session log: %s", path)
+
+    def _log_event(self, tag: str, text: str):
+        """Write a tagged line to the session log."""
+        if not self._session_log:
+            return
+        ts = datetime.now().strftime("%H:%M:%S")
+        for line in text.splitlines():
+            self._session_log.write(f"[{ts}] [{tag}] {line}\n")
+        self._session_log.flush()
+
+    async def connect(self):
+        log.info("Connecting to %s:%d ...", FED2_HOST, FED2_PORT)
+        self.reader, self.writer = await asyncio.open_connection(FED2_HOST, FED2_PORT)
+        self.http = httpx.AsyncClient()
+        self._open_session_log()
+        log.info("Connected.")
+
+    async def disconnect(self):
+        if self._session_log:
+            self._log_event("SESSION", "Ended")
+            self._session_log.close()
+            self._session_log = None
+        if self.writer:
+            self.writer.close()
+            await self.writer.wait_closed()
+        if self.http:
+            await self.http.aclose()
+
+    async def send(self, text: str):
+        """Send a line of text to the game server."""
+        log.info(">>> %s", text)
+        self._log_event("SEND", text)
+        self.writer.write((text + "\r\n").encode("utf-8", errors="replace"))
+        await self.writer.drain()
+
+    async def read_until_idle(self) -> str:
+        """Read data until the server goes quiet for READ_SETTLE_DELAY seconds."""
+        chunks: list[bytes] = []
+        while True:
+            try:
+                data = await asyncio.wait_for(
+                    self.reader.read(4096),
+                    timeout=READ_SETTLE_DELAY,
+                )
+                if not data:
+                    raise ConnectionError("Server closed connection")
+                # Respond to telnet negotiations
+                neg_resp = make_telnet_response(data)
+                if neg_resp:
+                    self.writer.write(neg_resp)
+                    await self.writer.drain()
+                clean = strip_telnet(data)
+                chunks.append(clean)
+                self._last_recv = time.monotonic()
+            except asyncio.TimeoutError:
+                break
+
+        raw = b"".join(chunks)
+        text = raw.decode("utf-8", errors="replace")
+        text = strip_ansi(text)
+        if text.strip():
+            self._log_event("RECV", text)
+        return text
+
+    def _handle_login(self, text: str) -> str | None:
+        """Handle automatic login. Returns a command to send, or None."""
+        lower = text.lower()
+        # Only match the actual "Login:" prompt at the end of the text,
+        # not "character name" which appears in the welcome banner.
+        if not self._sent_username and "login:" in lower:
+            self._sent_username = True
+            return self.username
+        if self._sent_username and not self._sent_password and "password:" in lower:
+            self._sent_password = True
+            return self.password
+        # Once we've sent both credentials, exit login phase after next output
+        if self._sent_password:
+            self._login_phase = False
+        # If creating a new character, end the login phase after sending 'new'
+        # so the character creation handler takes over
+        if self._creating_character and self._sent_username:
+            self._login_phase = False
+        return None
+
+    def _is_creation_finished(self, text: str) -> bool:
+        """Detect if character creation is done and the game world has loaded."""
+        lower = text.lower()
+        # Cues that indicate the player is now in the actual game
+        game_started_cues = [
+            "obvious exits",
+            "you are in",
+            "you are on",
+            "you are standing",
+            "type help",
+            "welcome to federation",
+            "you can see",
+            "armstrong cuthbert",
+            "meeting room",
+        ]
+        return any(cue in lower for cue in game_started_cues)
+
+    async def _prompt_user(self, prompt: str = "> ") -> str:
+        """Read a line of input from the user (non-blocking)."""
+        return await asyncio.get_event_loop().run_in_executor(
+            None, lambda: input(prompt)
+        )
+
+    async def _handle_creation_step(self, server_text: str) -> str:
+        """Use the LLM to explain a creation question, ask the user, return their answer."""
+        messages = [
+            {"role": "system", "content": CREATION_SYSTEM_PROMPT},
+            {"role": "user", "content": f"Here is what the game server just said:\n\n{server_text}"},
+        ]
+        explanation = await ask_ollama(self.http, messages)
+        print(f"\n[Falken]: {explanation}")
+        answer = await self._prompt_user("> ")
+        return answer.strip()
+
+    async def get_llm_command(self, game_text: str) -> str:
+        """Ask the LLM what command to send given recent game output."""
+        # Add game output to conversation
+        self.conversation.append({"role": "user", "content": game_text})
+
+        # Keep conversation from growing unbounded:
+        # system + last N exchanges
+        max_exchanges = 20
+        if len(self.conversation) > (1 + max_exchanges * 2):
+            self.conversation = (
+                [self.conversation[0]]
+                + self.conversation[-(max_exchanges * 2):]
+            )
+
+        response = await ask_ollama(self.http, self.conversation)
+
+        # Clean up — extract just the first line / command
+        command = response.split("\n")[0].strip()
+        # Remove any markdown backticks or quotes the model might wrap around it
+        command = command.strip("`\"'")
+
+        self.conversation.append({"role": "assistant", "content": command})
+        return command
+
+    async def run(self):
+        await self.connect()
+        try:
+            while True:
+                text = await self.read_until_idle()
+                if not text.strip():
+                    continue
+
+                # Print game output
+                for line in text.splitlines():
+                    stripped = line.strip()
+                    if stripped:
+                        self.history.append(stripped)
+                print(text, end="", flush=True)
+
+                # Detect game state changes and objective progress
+                self._detect_ship_state(text)
+                self._check_objectives(text)
+
+                # Handle login phase automatically
+                if self._login_phase and self.username:
+                    login_cmd = self._handle_login(text)
+                    if login_cmd is not None:
+                        # Don't log password
+                        if self._sent_password and not self._sent_username:
+                            log.info(">>> [password]")
+                        await self.send(login_cmd)
+                        continue
+
+                # Character creation: LLM explains the question, user answers
+                if self._creating_character:
+                    if self._is_creation_finished(text):
+                        # Creation is done — switch to normal play
+                        log.info("Character creation complete, handing off to LLM.")
+                        self._creating_character = False
+                    else:
+                        answer = await self._handle_creation_step(text)
+                        await self.send(answer)
+                        continue
+
+                if self.interactive:
+                    # In interactive mode, let the user decide
+                    # but show what the LLM would suggest
+                    context = "\n".join(self.history)
+                    suggestion = await self.get_llm_command(context)
+                    print(f"\n[Falken suggests: {suggestion}]")
+                    self._log_event("LLM", f"suggests: {suggestion}")
+                    user_input = await asyncio.get_event_loop().run_in_executor(
+                        None, lambda: input("Your command (Enter to accept suggestion): ")
+                    )
+                    command = user_input.strip() if user_input.strip() else suggestion
+                    if command != suggestion:
+                        self._log_event("USER", f"override: {command}")
+                else:
+                    # Full autopilot
+                    context = "\n".join(self.history)
+                    command = await self.get_llm_command(context)
+                    print(f"\n[Falken]: {command}")
+                    self._log_event("LLM", f"command: {command}")
+
+                await self.send(command)
+                # Small delay to avoid hammering
+                await asyncio.sleep(0.5)
+
+        except (ConnectionError, EOFError) as e:
+            log.error("Connection lost: %s", e)
+        except KeyboardInterrupt:
+            log.info("Interrupted by user.")
+        finally:
+            await self.disconnect()
+
+
+# ── CLI ──────────────────────────────────────────────────────────────
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Falken — AI bot that plays Federation 2",
+    )
+    parser.add_argument(
+        "-u", "--username",
+        default=FED2_USERNAME,
+        help="Fed2 character name (or set FED2_USERNAME env var)",
+    )
+    parser.add_argument(
+        "-p", "--password",
+        default=FED2_PASSWORD,
+        help="Fed2 password (or set FED2_PASSWORD env var)",
+    )
+    parser.add_argument(
+        "-i", "--interactive",
+        action="store_true",
+        help="Interactive mode: show LLM suggestion but let you override",
+    )
+    parser.add_argument(
+        "-v", "--verbose",
+        action="store_true",
+        help="Enable debug logging",
+    )
+    parser.add_argument(
+        "--has-ship",
+        action="store_true",
+        help="Start in has-ship phase (for existing characters that already own a ship)",
+    )
+    args = parser.parse_args()
+
+    logging.basicConfig(
+        level=logging.DEBUG if args.verbose else logging.INFO,
+        format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+    )
+
+    if not args.username:
+        print("Error: provide a username via -u or FED2_USERNAME env var.")
+        print("  To create a new character, use: -u new")
+        sys.exit(1)
+
+    bot = Fed2Bot(
+        username=args.username,
+        password=args.password,
+        interactive=args.interactive,
+    )
+    if args.has_ship:
+        bot._has_ship = True
+        bot.conversation[0] = bot._build_system_message()
+        log.info("Starting in has-ship phase.")
+    asyncio.run(bot.run())
+
+
+if __name__ == "__main__":
+    main()

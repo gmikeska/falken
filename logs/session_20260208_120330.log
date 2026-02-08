@@ -1,0 +1,55 @@
+[12:03:30] [SESSION] Started at 2026-02-08T12:03:30.472214
+[12:03:32] [RECV] 
+[12:03:32] [RECV]                         Alan Lenton's Federation 2
+[12:03:32] [RECV]                             Community Edition
+[12:03:32] [RECV]            Copyright (c) 1985-2016 Interactive Broadcasting Ltd
+[12:03:32] [RECV]                   2018 and beyond via the Fed2 Community
+[12:03:32] [RECV]                          Welcome to Federation 2
+[12:03:32] [RECV]                          https://federation2.com
+[12:03:32] [RECV] If you do not have a Federation 2 character, login with the name 'new' (without the quote marks) to create a new character.  Forgot your character? Use 'forgot name' or 'forgot password'
+[12:03:32] [RECV] Login:
+[12:03:32] [SEND] rosieriveuse
+[12:03:34] [RECV] Password:
+[12:03:34] [SEND] rosie1234
+[12:03:37] [RECV] 
+[12:03:37] [RECV] Linking to Federation DataSpace. As you step into the link you see a sign saying, 'Knock hard. Life is deaf.'
+[12:03:37] [RECV] Welcome to Fed2 Community Edition! See HELP CHANGES for updates in F2CE.
+[12:03:37] [RECV] Sign up for the F2CE newsletter: https://groups.google.com/forum/#!forum/fed2-community
+[12:03:37] [RECV] Imperial Customs Service shed
+[12:03:37] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[12:03:37] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[12:03:37] [RECV] You can see two exits: north and out.
+[12:03:37] [RECV] You can see the manager.
+[12:03:37] [RECV] 
+[12:03:37] [RECV] Last reset at Sun Feb  8 14:07:15 2026
+[12:03:37] [RECV] You have logged in for 1 day. You'll earn a Slithy Tove in 4 days!
+[12:03:39] [LLM] command: LOOK NORTH
+[12:03:39] [SEND] LOOK NORTH
+[12:03:41] [RECV] I can't find anything called NORTH in the vicinity!
+[12:03:42] [LLM] command: OUT
+[12:03:42] [SEND] OUT
+[12:03:44] [RECV] Terminus
+[12:03:44] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:03:44] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:03:44] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:03:44] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:03:46] [LLM] command: SOUTH
+[12:03:46] [SEND] SOUTH
+[12:03:48] [RECV] Imperial Customs Service shed
+[12:03:48] [RECV]    Customs officers are found all over the Earth spaceport, checking up on those bringing goods into Earth - from tourists with their souvenirs to those hauling massive cargoes of goods. But that's the small stuff, which is dealt with as part of the routine. The fun part of the job is hunting down ships out in the interplanetary wastes, and searching them for contraband.
+[12:03:48] [RECV]    Any suspect goods found and seized are brought here for storage. This shed is packed full of crates and containers, stacked rather haphazardly wherever space could be found. Nobody ever discusses what eventually happens to all these confiscated goods, but you sure do see a lot of very rich customs officers out on the town!
+[12:03:48] [RECV] You can see two exits: north and out.
+[12:03:48] [RECV] You can see the manager.
+[12:03:50] [LLM] command: LOOK SOUTH
+[12:03:50] [SEND] LOOK SOUTH
+[12:03:52] [RECV] I can't find anything called SOUTH in the vicinity!
+[12:03:53] [LLM] command: OUT
+[12:03:53] [SEND] OUT
+[12:03:56] [RECV] Terminus
+[12:03:56] [RECV]    This vast concourse is filled with beings of all shapes, sizes and species. Flashing display boards assault the eyes everywhere you look.
+[12:03:56] [RECV]    A large map shows the layout of the space port. North lies the landing area, to the east and south the terminus continues, while to the southwest you can see the beckoning entrance to the Starship Cantina. In the middle is a large arrow labelled "You are here" - some wit has scrawled next to it, "Your luggage is in Antares."
+[12:03:56] [RECV]    A large building to the south is occupied by the Imperial Customs Service.
+[12:03:56] [RECV] You can see these exits: north, east, south, southwest, west, and out.
+[12:04:00] [LLM] command: NORTH
+[12:04:00] [SEND] NORTH
+[12:04:00] [SESSION] Ended
